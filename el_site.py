@@ -2620,11 +2620,16 @@ function cost(r, mode) {
   const e = expFor(r);
   const sells = e.school ? 0 : each * makes;
   const profit = sells - total;
+  // An ingredient nobody sells and nobody harvests counts as nothing
+  // above, so the total is an understatement rather than a figure. The
+  // experience beside it is unaffected - that comes from the recipe -
+  // so the row is still worth showing, with the money left blank.
+  const priced = !missing.length;
   return {
-    cost: total, lines, missing, gathered: anyGathered,
+    cost: total, lines, missing, gathered: anyGathered, priced,
     gate, tools, sells, each, makes, where, who, profit, xp: e,
-    margin: total > 0 ? profit / total * 100 : null,
-    perXp: e.exp > 0 ? -profit / e.exp : null,
+    margin: priced && total > 0 ? profit / total * 100 : null,
+    perXp: priced && e.exp > 0 ? -profit / e.exp : null,
   };
 }
 const icon = it => it.img
@@ -5557,8 +5562,7 @@ function renderCraft(view, count, q) {
     .filter(r => !q || r.item.toLowerCase().includes(q)
               || (r.skill || "").toLowerCase().includes(q)
               || r.ings.some(g => g.n.toLowerCase().includes(q)))
-    .map(r => ({ r, c: cost(r, craftMode) }))
-    .filter(x => !x.c.missing.length);
+    .map(r => ({ r, c: cost(r, craftMode) }));
 
   if (!rows.length) {
     count.textContent = "";
@@ -5575,7 +5579,12 @@ function renderCraft(view, count, q) {
   const k = sortKey, dir = sortKey ? sortDir : (atSchool ? -1 : 1);
   const get = {
     item: x => x.r.item, skill: x => x.r.skill, level: x => x.r.level,
-    cost: x => x.c.cost, sells: x => x.c.sells, profit: x => x.c.profit,
+    // The money columns sort on nothing when the money means nothing,
+    // which lands those rows at the end rather than among the real
+    // figures. Experience sorts for every row, because every row has it.
+    cost: x => x.c.priced ? x.c.cost : null,
+    sells: x => x.c.priced ? x.c.sells : null,
+    profit: x => x.c.priced ? x.c.profit : null,
     margin: x => x.c.margin, exp: x => x.c.xp.exp, perXp: x => x.c.perXp,
   }[k] || (atSchool ? (x => x.c.perXp ?? Infinity) : (x => x.c.profit));
   rows.sort((a, b) => {
@@ -5588,20 +5597,26 @@ function renderCraft(view, count, q) {
   // "0 in profit" is true at a school and tells nobody anything, since
   // the trade there is gold for experience. So the line says what that
   // trade costs instead.
+  // Every recipe is in the table now, so the line counts what is
+  // there and then how much of it carries a price, rather than
+  // reporting the priceable ones as though they were all of them.
+  const priced = rows.filter(x => x.c.priced).length;
+  const money = priced === rows.length ? "" : priced
+    ? `, ${priced} with a price` : `, none with a price`;
   if (atSchool) {
     const best = rows.filter(x => x.c.xp.school && x.c.perXp != null)
                      .sort((a, b) => a.c.perXp - b.c.perXp)[0];
-    count.textContent = `${rows.length} recipes priceable`
+    count.textContent = `${rows.length} recipes${money}`
       + (best ? ` \u00b7 cheapest experience is ${best.r.item} at `
-                + `${best.c.perXp.toFixed(2)}gc a point` : "")
-      + ` \u00b7 ${DATA.meta.recipeCount} known`;
+                + `${best.c.perXp.toFixed(2)}gc a point` : "");
   } else {
-    const inProfit = rows.filter(x => x.c.profit > 0).length;
-    count.textContent = `${rows.length} recipes priceable, ${inProfit} in profit`
-      + ` \u00b7 ${DATA.meta.recipeCount} known`;
+    const inProfit = rows.filter(x => x.c.priced && x.c.profit > 0).length;
+    count.textContent = `${rows.length} recipes${money}`
+      + (priced ? `, ${inProfit} in profit` : "");
   }
 
-  view.innerHTML = `${expNote()}<div class="scroller"><table>${head([
+  view.innerHTML = `${expNote(new Set(rows.map(x => x.r.skill)))
+    }<div class="scroller"><table>${head([
     { t: "Item", k: "item" }, { t: "Skill", k: "skill" },
     { t: "Lvl", k: "level", num: 1, hide: 1 },
     { t: "Cost", k: "cost", num: 1 },
@@ -5620,13 +5635,17 @@ function renderCraft(view, count, q) {
         }</span></div></td>
       <td class="sm">${esc(r.skill)}</td>
       <td class="num sm hide-sm">${r.level ?? "\u2013"}</td>
-      <td class="num">${fmt(c.cost)}</td>
-      <td class="num patina">${c.xp.school
+      <td class="num">${c.priced ? fmt(c.cost)
+        : `<span class="sm muted" title="Nobody sells ${
+            esc(c.missing.join(", "))}, and it cannot be harvested, so the
+            cost of this mix is not known">no price</span>`}</td>
+      <td class="num patina">${!c.priced ? "\u2013" : c.xp.school
         ? `<span class="sm muted">no item</span>`
         : fmt(c.sells) + (c.makes > 1
           ? `<span class="sm"> (${c.makes})</span>` : "") + (c.where === "vendor"
           ? ` <span class="sm">shop</span>` : "")}</td>
-      <td class="num ${c.profit > 0 ? "brass" : "sm"}">${fmt(c.profit)}</td>
+      <td class="num ${c.priced && c.profit > 0 ? "brass" : "sm"}">${
+        c.priced ? fmt(c.profit) : "\u2013"}</td>
       <td class="num sm hide-sm">${c.xp.school || c.margin == null
         ? "\u2013" : c.margin.toFixed(0) + "%"}</td>
       <td class="num sm hide-sm">${!c.xp.exp ? "\u2013"
@@ -5650,7 +5669,7 @@ function renderCraft(view, count, q) {
    thing about it that is a guess. Only shown once something has been
    set, because a reader who has not touched the controls is looking at
    the plain figures from the wiki and needs no explanation of them. */
-function expNote() {
+function expNote(shown) {
   const bits = [];
   if (rat) bits.push(`Rationality <b>${rat}</b> adds <b>${
     Math.floor(rat / 2)}</b> to every mix${rat % 2
@@ -5658,7 +5677,9 @@ function expNote() {
       rat + 1}</b> would add <b>${(rat + 1) / 2}</b>` : ""}`);
   if (godRank) {
     const short = Object.entries(GOD)
-      .filter(([s, g]) => godRank > g.max && MIX_SKILLS.has(s))
+      // Only about the skills on screen. Telling someone searching for
+      // glyphs that Crafting caps at 16% is noise.
+      .filter(([s, g]) => godRank > g.max && (shown || MIX_SKILLS).has(s))
       .map(([s, g]) => `${esc(s)} stops at rank ${g.max}, ${
         g.pct[g.max] > 0 ? "+" : ""}${g.pct[g.max]}%`);
     bits.push(`rank <b>${godRank > 0 ? "+" + godRank : godRank}</b> with the
@@ -5666,8 +5687,10 @@ function expNote() {
       godRank * (XP.godStep || 4)}%</b>${
       short.length ? ` \u2014 but ${short.join(", ")}` : ""}`);
   }
+  // The day's own wording ends in a full stop; the sentence below
+  // adds one, and two of them read as a typo.
   if (expDay) bits.push(`${esc(expDay)} \u2014 <b>${
-    esc(XP_DAYS[expDay].says)}</b>`);
+    esc(XP_DAYS[expDay].says.replace(/\.\s*$/, ""))}</b>`);
   if (atSchool) bits.push(`at a school you get double experience and
     <b>no item</b>, so gold per xp is the whole cost of the mix`);
   if (!bits.length) return "";
