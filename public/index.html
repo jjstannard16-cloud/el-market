@@ -4212,13 +4212,11 @@ function expNote() {
   if (atSchool) bits.push(`at a school you get double experience and
     <b>no item</b>, so gold per xp is the whole cost of the mix`);
   if (!bits.length) return "";
-  // The one assumption worth owning, and only where it could bite: the
-  // reading of Rationality changes nothing unless there is a
-  // multiplier for it to land before or after.
-  const guess = rat && (godRank || expDay || atSchool)
-    ? ` <span class="sm">Rationality is added before the multipliers -
-        the wiki reads that way without saying so.</span>` : "";
-  return `<p class="expnote">${bits.join(" \u00b7 ")}.${guess}</p>`;
+  // Nothing here about where Rationality lands among the multipliers.
+  // That is this file's uncertainty, not the reader's: they want the
+  // number, and if the assumption turns out wrong the number changes.
+  // It is written down in the comment above expFor and in probe.py.
+  return `<p class="expnote">${bits.join(" \u00b7 ")}.</p>`;
 }
 
 function craftDetail(r, c) {
