@@ -104,14 +104,29 @@ def page_text(title):
     return None
 
 
-# ---- the one number still missing: what does a god actually give? --
-for title in ["Glilin", "Elandria", "Zarin", "Galienne", "LaForge",
-              "Jayden", "Mortos", "Lucaa", "Selain", "Unolas", "Xiao",
-              "Aluwen", "Worship", "Deity", "Priest", "Prayer"]:
+# ---- what is the real ceiling on Rationality? ----------------------
+# Basic attributes cap at 52 and a cross attribute is the half-sum of
+# two basics, so 52 should be the cap. But the Attributes page says
+# potions move basic attributes and with them the cross attributes,
+# and that this does raise mixing experience. By how much, and off
+# which two basics does Rationality come?
+for title in ["Potion of Reasoning", "Potion of Will", "Potion of Wildness",
+              "Potion of Physique", "Potion of Coordination",
+              "Potion of Vitality", "Reasoning", "Will",
+              "Monster Magnificence", "Perks"]:
     text = page_text(title)
     print("=" * 72)
     if text is None:
         print(f"{title}: no such page")
         continue
     print(f"{title}: {len(text)} bytes")
-    print(text[:4500])
+    print(text[:3000])
+
+# Anything on the wiki that names Rationality at all.
+print("#" * 72)
+body = api(action="query", list="search", srsearch="insource:/Rationality/",
+           srlimit=40, srprop="snippet")
+import re as _re
+for hit in body.get("query", {}).get("search", []):
+    print(f"   {hit['title']:36} "
+          f"{_re.sub(r'<[^>]+>', '', hit.get('snippet',''))[:120]}")
