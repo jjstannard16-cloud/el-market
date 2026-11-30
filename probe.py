@@ -104,42 +104,14 @@ def page_text(title):
     return None
 
 
-# ---- 1. the pages that should carry the formulas --------------------
-WANT = ["Attributes", "Experience", "Rationality", "Gods", "God",
-        "Special Days", "Days", "School", "Schools", "Manufacturing",
-        "Nexus", "Cross attributes"]
-
-print("#" * 72)
-print("# PAGES")
-for title in WANT:
+# ---- the one number still missing: what does a god actually give? --
+for title in ["Glilin", "Elandria", "Zarin", "Galienne", "LaForge",
+              "Jayden", "Mortos", "Lucaa", "Selain", "Unolas", "Xiao",
+              "Aluwen", "Worship", "Deity", "Priest", "Prayer"]:
     text = page_text(title)
     print("=" * 72)
     if text is None:
         print(f"{title}: no such page")
         continue
     print(f"{title}: {len(text)} bytes")
-    print(text[:6000])
-
-# ---- 2. what the wiki itself finds ----------------------------------
-print("#" * 72)
-print("# SEARCH")
-for term in ["rationality", "experience bonus", "special day experience",
-             "school experience", "god experience bonus", "double experience"]:
-    body = api(action="query", list="search", srsearch=term, srlimit=15,
-               srprop="snippet")
-    print("=" * 72)
-    print(f"-- {term}")
-    for hit in body.get("query", {}).get("search", []):
-        snip = re.sub(r"<[^>]+>", "", hit.get("snippet", ""))
-        print(f"   {hit['title']:38} {snip[:110]}")
-
-# ---- 3. the days, which we already read - what do they claim? -------
-print("#" * 72)
-print("# DAY PAGES")
-for title in ["Special Days", "Day of the Artificer", "Day of Schools",
-              "Mother Nature Day", "Day of Magic"]:
-    text = page_text(title)
-    print("=" * 72)
-    print(f"{title}: {'missing' if text is None else str(len(text)) + ' bytes'}")
-    if text:
-        print(text[:4000])
+    print(text[:4500])
