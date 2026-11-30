@@ -66,11 +66,16 @@ Answers found so far, recorded so nobody goes looking twice:
   the broadcasts over the span the count has been up and says "nobody
   broadcast where" when they named no map.
 
-Asking now: nothing. The run below re-reads the creature pages with the
-drop fixes and prints what changed, creature by creature, so the fix
-can be checked against the old numbers before it lands.
+Asking now: what a mix is actually worth in experience. The recipes
+carry a base figure, but four things move it - Rationality, serving a
+god, the special days, and the schools - and only the first of those
+is written down anywhere we have read. Other-Life's wiki (a different
+server, so not to be trusted for our numbers) says Rationality adds
+flat: harvesting +Rationality, mixing +Rationality/2. This asks the
+official wiki the same question, and asks it about the other three.
 """
 
+import json
 import re
 
 import requests
@@ -79,14 +84,18 @@ API = "https://el-wiki.holy-eternalland.de/api.php"
 UA = {"User-Agent": "EL-HQ/0.1 (Eternal Lands community site; stann in-game)"}
 
 
-def page_text(title):
-    r = requests.get(API, params={"action": "query", "prop": "revisions",
-                                  "titles": title, "rvprop": "content",
-                                  "rvslots": "main", "format": "json",
-                                  "formatversion": 2, "redirects": 1},
-                     headers=UA, timeout=30)
+def api(**params):
+    params.setdefault("format", "json")
+    params.setdefault("formatversion", 2)
+    r = requests.get(API, params=params, headers=UA, timeout=40)
     r.raise_for_status()
-    for pg in r.json().get("query", {}).get("pages", []):
+    return r.json()
+
+
+def page_text(title):
+    body = api(action="query", prop="revisions", titles=title,
+               rvprop="content", rvslots="main", redirects=1)
+    for pg in body.get("query", {}).get("pages", []):
         if pg.get("missing"):
             return None
         revs = pg.get("revisions") or [{}]
@@ -95,13 +104,42 @@ def page_text(title):
     return None
 
 
-# Our reader takes the first ManuInfo on a page. If a page carries more
-# than one - the plain item and its enhanced versions - the wrong one
-# wins, which is how a Red Dragon Helm came to need a Serpent Stone.
-for title in ("Red Dragon Helm", "Black Tunic", "Vial Mold"):
-    text = page_text(title) or ""
-    found = [m.start() for m in re.finditer(r"\{\{\s*ManuInfo\s*[|}]",
-                                           text, re.I)]
-    print("=" * 70)
-    print(f"{title}: {len(found)} ManuInfo templates, {len(text)} bytes")
-    print(text[:3000])
+# ---- 1. the pages that should carry the formulas --------------------
+WANT = ["Attributes", "Experience", "Rationality", "Gods", "God",
+        "Special Days", "Days", "School", "Schools", "Manufacturing",
+        "Nexus", "Cross attributes"]
+
+print("#" * 72)
+print("# PAGES")
+for title in WANT:
+    text = page_text(title)
+    print("=" * 72)
+    if text is None:
+        print(f"{title}: no such page")
+        continue
+    print(f"{title}: {len(text)} bytes")
+    print(text[:6000])
+
+# ---- 2. what the wiki itself finds ----------------------------------
+print("#" * 72)
+print("# SEARCH")
+for term in ["rationality", "experience bonus", "special day experience",
+             "school experience", "god experience bonus", "double experience"]:
+    body = api(action="query", list="search", srsearch=term, srlimit=15,
+               srprop="snippet")
+    print("=" * 72)
+    print(f"-- {term}")
+    for hit in body.get("query", {}).get("search", []):
+        snip = re.sub(r"<[^>]+>", "", hit.get("snippet", ""))
+        print(f"   {hit['title']:38} {snip[:110]}")
+
+# ---- 3. the days, which we already read - what do they claim? -------
+print("#" * 72)
+print("# DAY PAGES")
+for title in ["Special Days", "Day of the Artificer", "Day of Schools",
+              "Mother Nature Day", "Day of Magic"]:
+    text = page_text(title)
+    print("=" * 72)
+    print(f"{title}: {'missing' if text is None else str(len(text)) + ' bytes'}")
+    if text:
+        print(text[:4000])
