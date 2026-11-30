@@ -295,6 +295,8 @@ def load(db_path):
     # changes in the game changes here too - and so that the absence
     # of a Day of Crafting and a Day of Potions is a fact the page
     # discovers rather than one somebody forgot to record.
+    god_pct = {}
+
     def exp_days(ref):
         out = {}
         for name, one in (ref or {}).items():
@@ -838,6 +840,30 @@ def load(db_path):
                     q["rankColumns"] = hit["columns"]
                     attached += 1
             print(f"  rank tables on {attached} god pages")
+            # The same tables say what each rank is worth, which the
+            # experience sums need. Read rather than assumed, because
+            # the gods are not uniform: "Unlike the other gods, Zarin
+            # has a maximum rank of 4 and offers only up to +16%".
+            for one in by_god.values():
+                skill = (one.get("title") or "").split()[0]
+                col = next((c for c in one.get("columns") or []
+                            if "experience" in c.lower()), None)
+                if not skill or not col:
+                    continue
+                pct = {}
+                for row in one.get("ranks") or []:
+                    try:
+                        pct[int(str(row.get("Rank", "")).strip())] = float(
+                            re.sub(r"[^\d.+-]", "", str(row.get(col, ""))) or 0)
+                    except ValueError:
+                        continue
+                if pct:
+                    god_pct[skill] = {"god": one["god"], "pct": pct,
+                                      "max": max(pct), "min": min(pct)}
+            print(f"  {len(god_pct)} skills have a god, "
+                  + ", ".join(f"{s} to +{int(v['pct'][v['max']])}%"
+                              for s, v in sorted(god_pct.items())
+                              if v["pct"][v["max"]] != 20) + " and the rest to +20%")
 
         # The guide names who a quest starts with but has no pictures.
         # The wiki has a portrait for nearly all of them. The guide
@@ -1405,6 +1431,7 @@ def load(db_path):
         "dayRef": effects,
         "expDays": exp_days(effects),
         "expRules": EXP_RULES,
+        "godPct": god_pct,
         "harvestables": harvestables,
         "meta": {
             "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -2353,7 +2380,9 @@ HTML = r"""<!doctype html>
   <span class="modes xp" id="expwrap">
     <span class="lbl">You</span>
     <label>Rationality
-      <input type="number" id="xrat" min="0" max="60" step="1" value="0">
+      <input type="number" id="xrat" min="4" max="57" step="1"
+             placeholder="4-57" title="Reasoning and Will, halved. 52 is
+             the most you can buy; both potions add five more.">
     </label>
     <label>God rank <select id="xgod"></select></label>
     <label>Day <select id="xday"></select></label>
@@ -2441,11 +2470,23 @@ let craftMode = "value";
 let rat = 0, godRank = 0, expDay = "", atSchool = false;
 const XP = DATA.expRules || {};
 const XP_DAYS = DATA.expDays || {};
+const GOD = DATA.godPct || {};
 const SCHOOL_SKILLS = new Set(XP.schoolSkills || []);
+// The skills this table actually holds recipes for, so a note about
+// the gods talks about Crafting and not about Ranging.
+const MIX_SKILLS = new Set((DATA.recipes || []).map(r => r.skill));
+// Rationality is the half-sum of Reasoning and Will, both of which a
+// character can take to 52, so 52 is the ceiling you can buy. A Potion
+// of Reasoning and a Potion of Will add five each for a few minutes,
+// which is five more Rationality and the reason the wiki recommends
+// drinking both before a long run of cheap mixes: the bonus is flat,
+// so it lands once per mix and a cheap mix is one you do thousands of.
+const RAT_MAX = 57, RAT_MIN = 4;
 
 try {
   const saved = JSON.parse(localStorage.getItem("el-hq-xp") || "{}");
-  if (Number.isFinite(saved.rat)) rat = Math.max(0, Math.min(60, saved.rat));
+  if (Number.isFinite(saved.rat) && saved.rat)
+    rat = Math.max(RAT_MIN, Math.min(RAT_MAX, saved.rat));
   if (Number.isFinite(saved.god)) godRank =
     Math.max(XP.godMin ?? -2, Math.min(XP.godMax ?? 5, saved.god));
   if (typeof saved.day === "string" && (saved.day === "" || XP_DAYS[saved.day]))
@@ -2478,11 +2519,24 @@ function expFor(r) {
   if (!base) return { exp: 0, base: 0, school: false, x: 1 };
   const day = XP_DAYS[expDay];
   const school = atSchool && SCHOOL_SKILLS.has(r.skill) && (r.level || 0) > 0;
-  let x = 1 + (XP.godStep || 4) / 100 * godRank;
+  // Each god publishes its own table and they do not agree: "Unlike
+  // the other gods, Zarin has a maximum rank of 4 and offers only up
+  // to +16%". So the rank is looked up in that skill's own table and
+  // clamped to what its god actually offers, rather than multiplied
+  // out at 4% a step and quietly promising a crafter 20%.
+  const g = GOD[r.skill];
+  const rank = g ? Math.max(g.min, Math.min(g.max, godRank)) : godRank;
+  const pct = g ? (g.pct[rank] ?? 0) : godRank * (XP.godStep || 4);
+  let x = 1 + pct / 100;
   if (day && day.skill === r.skill) x *= day.x;
   if (school) x *= (day && day.schoolX) || XP.schoolX || 2;
-  return { exp: (base + rat * (XP.ratPer ?? 0.5)) * x,
-           base, school, x, day: day && day.skill === r.skill ? day : null };
+  // Halved and rounded down. The wiki is clear that odd attributes are
+  // wasteful - "the very worst is to have attributes with odd values"
+  // - which only follows if the game throws the half away.
+  return { exp: (base + Math.floor(rat * (XP.ratPer ?? 0.5))) * x,
+           base, school, x, pct, rank, god: g && g.god,
+           capped: g ? godRank > g.max : false,
+           day: day && day.skill === r.skill ? day : null };
 }
 let pview = "skills", pskill = "", focusPlayer = null;   // "" = every skill
 let focusQuest = null, qsection = "";                    // "" = every section
@@ -2967,11 +3021,15 @@ document.querySelectorAll("#modewrap button").forEach(b => b.onclick = () => {
 
   const rt = document.getElementById("xrat");
   const sc = document.getElementById("xschool");
-  rt.value = rat; god.value = godRank; day.value = expDay;
+  rt.value = rat || ""; god.value = godRank; day.value = expDay;
   sc.classList.toggle("on", atSchool);
 
+  // An empty box is not Rationality zero, which no character has - it
+  // means the reader has not said, so the table shows the figure the
+  // wiki prints and nothing is quietly added to it.
   rt.oninput = () => {
-    rat = Math.max(0, Math.min(60, Math.round(+rt.value || 0)));
+    rat = rt.value.trim() === "" ? 0
+      : Math.max(RAT_MIN, Math.min(RAT_MAX, Math.round(+rt.value || 0)));
     rememberXp(); render();
   };
   god.onchange = () => { godRank = +god.value; rememberXp(); render(); };
@@ -5595,10 +5653,19 @@ function renderCraft(view, count, q) {
 function expNote() {
   const bits = [];
   if (rat) bits.push(`Rationality <b>${rat}</b> adds <b>${
-    +(rat * (XP.ratPer ?? 0.5)).toFixed(1)}</b> to every mix`);
-  if (godRank) bits.push(`rank <b>${godRank > 0 ? "+" + godRank : godRank}</b>
-    with the skill's god is <b>${godRank > 0 ? "+" : ""}${
-    godRank * (XP.godStep || 4)}%</b>`);
+    Math.floor(rat / 2)}</b> to every mix${rat % 2
+    ? `, and an odd Rationality throws half a point away - <b>${
+      rat + 1}</b> would add <b>${(rat + 1) / 2}</b>` : ""}`);
+  if (godRank) {
+    const short = Object.entries(GOD)
+      .filter(([s, g]) => godRank > g.max && MIX_SKILLS.has(s))
+      .map(([s, g]) => `${esc(s)} stops at rank ${g.max}, ${
+        g.pct[g.max] > 0 ? "+" : ""}${g.pct[g.max]}%`);
+    bits.push(`rank <b>${godRank > 0 ? "+" + godRank : godRank}</b> with the
+      skill's god is <b>${godRank > 0 ? "+" : ""}${
+      godRank * (XP.godStep || 4)}%</b>${
+      short.length ? ` \u2014 but ${short.join(", ")}` : ""}`);
+  }
   if (expDay) bits.push(`${esc(expDay)} \u2014 <b>${
     esc(XP_DAYS[expDay].says)}</b>`);
   if (atSchool) bits.push(`at a school you get double experience and
