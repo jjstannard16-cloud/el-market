@@ -64,6 +64,14 @@ MAP_TO_CONTINENT = {m: c for c, maps in CONTINENTS.items() for m in maps}
 #                all twelve god pages. Ranks run -2 to 5 and -2 is where
 #                you start, so a new worshipper loses experience until
 #                rank 1.
+#   A day        one at a time, and no more. The bots sell nine day
+#                stones, so a day can be summoned rather than waited
+#                for, but a summoned day does not run alongside a
+#                natural one - confirmed in game by stann, 30 November
+#                2026. So the 6x case the arithmetic below could
+#                otherwise produce, a Day of Schools stone on top of a
+#                skill's own day, cannot happen. The picker takes one
+#                day for that reason and the sums never multiply two.
 #   A school     "you mix any item of the appropriate skill, and instead
 #                of receiving the item, you receive double the
 #                experience ... The item you mix must have a recommended

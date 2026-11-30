@@ -66,6 +66,14 @@ Answers found so far, recorded so nobody goes looking twice:
   the broadcasts over the span the count has been up and says "nobody
   broadcast where" when they named no map.
 
+  Only one special day runs at a time. The bots sell nine day stones -
+  Schools, Summoners, Alfred Nobel, Magic, Robin Tell, Stakhanov, Half
+  cooldowns, Faster respawns, Non Stop - so a day can be bought rather
+  than waited for, but summoning one does not add it to a day already
+  running. Confirmed in game by stann. This matters to the experience
+  sums: a Day of Schools stone during a Day of Manufacturing would be
+  2x for the day and 3x in the school, and that 6x is not reachable.
+
 Asking now: what a mix is actually worth in experience. The recipes
 carry a base figure, but four things move it - Rationality, serving a
 god, the special days, and the schools - and only the first of those
