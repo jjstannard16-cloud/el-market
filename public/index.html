@@ -133,6 +133,23 @@
   .modes button:last-of-type { border-right: 1px solid var(--line-2);
                                border-radius: 0 3px 3px 0; }
   .modes button:hover { color: var(--ink); }
+  /* The experience controls. Laid out as labelled fields rather than
+     the mode strip's segmented buttons, because these are four
+     different questions rather than one choice of three. */
+  .modes.xp { gap: 12px; flex-wrap: wrap; }
+  .modes.xp label { display: inline-flex; align-items: center; gap: 5px;
+    color: var(--muted); }
+  .modes.xp input, .modes.xp select {
+    background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line-2); border-radius: 3px;
+    padding: 4px 6px; font: inherit; font-size: 13px; }
+  .modes.xp input { width: 52px; }
+  .modes.xp button { border-radius: 3px;
+    border-right: 1px solid var(--line-2); }
+  .modes.xp button.on { color: var(--ink); }
+  .expnote { margin: 0 0 14px; font-size: 13px; color: var(--muted);
+    max-width: 68ch; }
+  .expnote b { color: var(--ink); font-weight: 500; }
   .modes button.on { color: var(--ground); background: var(--brass);
                      border-color: var(--brass); }
   .gathered { color: var(--patina); }
@@ -901,6 +918,15 @@
     <button data-mode="free">free</button>
     <button data-mode="buy">bought, not gathered</button>
   </span>
+  <span class="modes xp" id="expwrap">
+    <span class="lbl">You</span>
+    <label>Rationality
+      <input type="number" id="xrat" min="0" max="60" step="1" value="0">
+    </label>
+    <label>God rank <select id="xgod"></select></label>
+    <label>Day <select id="xday"></select></label>
+    <button id="xschool">At a school</button>
+  </span>
   <span id="toolbar" style="display:contents">
     <input type="search" id="q" placeholder="Item, bot, map or player">
   </span>
@@ -969,6 +995,63 @@ const botLink = n => `<a class="lnk" data-bot="${esc(n)}">${esc(n)}</a>`;
    which is the number that says whether crafting beats selling the raw
    materials. "free" ignores that, "buy" refuses to gather at all.        */
 let craftMode = "value";
+
+/* What a mix is worth to you, rather than to nobody in particular.
+   The recipes carry a base figure and four things move it; the rules
+   are in EXP_RULES and DATA.expDays, read off the wiki and off the
+   days themselves rather than written out twice.
+
+   These four are remembered in this browser because a player sets
+   their Rationality once and then wants every later visit costed for
+   their own character. It is a per-viewer convenience and nothing
+   depends on it, so a browser that refuses to store it just starts
+   from zero again. */
+let rat = 0, godRank = 0, expDay = "", atSchool = false;
+const XP = DATA.expRules || {};
+const XP_DAYS = DATA.expDays || {};
+const SCHOOL_SKILLS = new Set(XP.schoolSkills || []);
+
+try {
+  const saved = JSON.parse(localStorage.getItem("el-hq-xp") || "{}");
+  if (Number.isFinite(saved.rat)) rat = Math.max(0, Math.min(60, saved.rat));
+  if (Number.isFinite(saved.god)) godRank =
+    Math.max(XP.godMin ?? -2, Math.min(XP.godMax ?? 5, saved.god));
+  if (typeof saved.day === "string" && (saved.day === "" || XP_DAYS[saved.day]))
+    expDay = saved.day;
+  atSchool = !!saved.school;
+} catch (e) { /* private window, blocked storage - start from zero */ }
+
+const rememberXp = () => {
+  try {
+    localStorage.setItem("el-hq-xp", JSON.stringify(
+      { rat, god: godRank, day: expDay, school: atSchool }));
+  } catch (e) { /* nothing here is load-bearing */ }
+};
+
+/* The experience one mix gives, and whether it cost you the item.
+
+   Rationality adds flat - half a point per point of Rationality - so
+   it is the whole story on a one-point Thread and nothing at all on a
+   four thousand point helm. A god multiplies by 4% a rank. A school
+   doubles, three times on a Day of Schools, and takes the item. A
+   skill's own day doubles; the game's own wording settles that a day
+   and a school multiply rather than add, because Day of Manufacturing
+   reads "2x manufacturing experience, 4x at school".
+
+   Whether Rationality lands before the multipliers or after is the one
+   thing the wiki does not say. Before, here, which is how "double the
+   experience" reads. The note under the table says so. */
+function expFor(r) {
+  const base = r.exp || 0;
+  if (!base) return { exp: 0, base: 0, school: false, x: 1 };
+  const day = XP_DAYS[expDay];
+  const school = atSchool && SCHOOL_SKILLS.has(r.skill) && (r.level || 0) > 0;
+  let x = 1 + (XP.godStep || 4) / 100 * godRank;
+  if (day && day.skill === r.skill) x *= day.x;
+  if (school) x *= (day && day.schoolX) || XP.schoolX || 2;
+  return { exp: (base + rat * (XP.ratPer ?? 0.5)) * x,
+           base, school, x, day: day && day.skill === r.skill ? day : null };
+}
 let pview = "skills", pskill = "", focusPlayer = null;   // "" = every skill
 let focusQuest = null, qsection = "";                    // "" = every section
 let findersShown = 25, eboard = "found";
@@ -1043,13 +1126,19 @@ function cost(r, mode) {
   // that sells for 2,625. The wiki calls the number resamount, and a
   // recipe without one makes a single item.
   const makes = r.makes > 1 ? r.makes : 1;
-  const sells = each * makes;
+  // At a school you get the experience instead of the item. So the mix
+  // still costs what it costs and sells for nothing, and the gold a
+  // point of experience costs is the whole cost of the mix. That is
+  // the number that decides whether the walk to a school is worth it,
+  // and it is not the same ranking as the one for mixing to sell.
+  const e = expFor(r);
+  const sells = e.school ? 0 : each * makes;
   const profit = sells - total;
   return {
     cost: total, lines, missing, gathered: anyGathered,
-    gate, tools, sells, each, makes, where, who, profit,
+    gate, tools, sells, each, makes, where, who, profit, xp: e,
     margin: total > 0 ? profit / total * 100 : null,
-    perXp: r.exp > 0 ? -profit / r.exp : null,
+    perXp: e.exp > 0 ? -profit / e.exp : null,
   };
 }
 const icon = it => it.img
@@ -1416,11 +1505,50 @@ document.getElementById("q").oninput = () => {
   focusGuild = null; focusBeast = null; focusItem = null;
   focusMap = null; render();
 };
-document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".modes button").forEach(x =>
+// Scoped to #modewrap. As ".modes button" it also caught the Players
+// view buttons, which carry no data-mode, so looking at Achievements
+// quietly set the Craft tab's pricing to undefined - which priced
+// gathered materials at nothing.
+document.querySelectorAll("#modewrap button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#modewrap button").forEach(x =>
     x.classList.remove("on"));
   b.classList.add("on"); craftMode = b.dataset.mode; render();
 });
+
+/* The experience controls. Kept in the toolbar rather than inside the
+   view so that render() never rebuilds them - typing a Rationality
+   into a box that is about to be replaced loses the caret on the
+   first keystroke. */
+{
+  const god = document.getElementById("xgod");
+  for (let i = XP.godMin ?? -2; i <= (XP.godMax ?? 5); i++) {
+    const pct = i * (XP.godStep || 4);
+    god.insertAdjacentHTML("beforeend", `<option value="${i}">${
+      i === 0 ? "none" : (i > 0 ? "+" + i : i)}${
+      pct ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}</option>`);
+  }
+  const day = document.getElementById("xday");
+  day.insertAdjacentHTML("beforeend", `<option value="">ordinary day</option>`);
+  for (const name of Object.keys(XP_DAYS).sort())
+    day.insertAdjacentHTML("beforeend",
+      `<option value="${esc(name)}">${esc(name)}</option>`);
+
+  const rt = document.getElementById("xrat");
+  const sc = document.getElementById("xschool");
+  rt.value = rat; god.value = godRank; day.value = expDay;
+  sc.classList.toggle("on", atSchool);
+
+  rt.oninput = () => {
+    rat = Math.max(0, Math.min(60, Math.round(+rt.value || 0)));
+    rememberXp(); render();
+  };
+  god.onchange = () => { godRank = +god.value; rememberXp(); render(); };
+  day.onchange = () => { expDay = day.value; rememberXp(); render(); };
+  sc.onclick = () => {
+    atSchool = !atSchool; sc.classList.toggle("on", atSchool);
+    rememberXp(); render();
+  };
+}
 
 function openBot(name) { go("bots", name); }
 
@@ -1544,6 +1672,8 @@ function render() {
   document.getElementById("toolbar").style.visibility =
     tab === "home" ? "hidden" : "visible";
   document.getElementById("modewrap").style.display =
+    tab === "craft" ? "flex" : "none";
+  document.getElementById("expwrap").style.display =
     tab === "craft" ? "flex" : "none";
   document.getElementById("viewwrap").style.display =
     tab === "players" && !focusPlayer ? "flex" : "none";
@@ -3947,12 +4077,17 @@ function renderCraft(view, count, q) {
     return;
   }
 
-  const k = sortKey, dir = sortKey ? sortDir : 1;
+  // Mixing to sell, the question is what makes money, so the table
+  // opens on profit. At a school nothing makes money - you are buying
+  // experience - so it opens on what that experience costs, cheapest
+  // first. Recipes with no experience sort last rather than first,
+  // which a null would do.
+  const k = sortKey, dir = sortKey ? sortDir : (atSchool ? -1 : 1);
   const get = {
     item: x => x.r.item, skill: x => x.r.skill, level: x => x.r.level,
     cost: x => x.c.cost, sells: x => x.c.sells, profit: x => x.c.profit,
-    margin: x => x.c.margin, exp: x => x.r.exp, perXp: x => x.c.perXp,
-  }[k] || (x => x.c.profit);
+    margin: x => x.c.margin, exp: x => x.c.xp.exp, perXp: x => x.c.perXp,
+  }[k] || (atSchool ? (x => x.c.perXp ?? Infinity) : (x => x.c.profit));
   rows.sort((a, b) => {
     const x = get(a), y = get(b);
     if (typeof x === "string" || typeof y === "string")
@@ -3960,11 +4095,23 @@ function renderCraft(view, count, q) {
     return dir * ((x ?? -Infinity) < (y ?? -Infinity) ? 1 : -1);
   });
 
-  const inProfit = rows.filter(x => x.c.profit > 0).length;
-  count.textContent = `${rows.length} recipes priceable, ${inProfit} in profit`
-    + ` \u00b7 ${DATA.meta.recipeCount} known`;
+  // "0 in profit" is true at a school and tells nobody anything, since
+  // the trade there is gold for experience. So the line says what that
+  // trade costs instead.
+  if (atSchool) {
+    const best = rows.filter(x => x.c.xp.school && x.c.perXp != null)
+                     .sort((a, b) => a.c.perXp - b.c.perXp)[0];
+    count.textContent = `${rows.length} recipes priceable`
+      + (best ? ` \u00b7 cheapest experience is ${best.r.item} at `
+                + `${best.c.perXp.toFixed(2)}gc a point` : "")
+      + ` \u00b7 ${DATA.meta.recipeCount} known`;
+  } else {
+    const inProfit = rows.filter(x => x.c.profit > 0).length;
+    count.textContent = `${rows.length} recipes priceable, ${inProfit} in profit`
+      + ` \u00b7 ${DATA.meta.recipeCount} known`;
+  }
 
-  view.innerHTML = `<div class="scroller"><table>${head([
+  view.innerHTML = `${expNote()}<div class="scroller"><table>${head([
     { t: "Item", k: "item" }, { t: "Skill", k: "skill" },
     { t: "Lvl", k: "level", num: 1, hide: 1 },
     { t: "Cost", k: "cost", num: 1 },
@@ -3984,13 +4131,18 @@ function renderCraft(view, count, q) {
       <td class="sm">${esc(r.skill)}</td>
       <td class="num sm hide-sm">${r.level ?? "\u2013"}</td>
       <td class="num">${fmt(c.cost)}</td>
-      <td class="num patina">${fmt(c.sells)}${c.makes > 1
-        ? `<span class="sm"> (${c.makes})</span>` : ""}${c.where === "vendor"
-        ? ` <span class="sm">shop</span>` : ""}</td>
+      <td class="num patina">${c.xp.school
+        ? `<span class="sm muted">no item</span>`
+        : fmt(c.sells) + (c.makes > 1
+          ? `<span class="sm"> (${c.makes})</span>` : "") + (c.where === "vendor"
+          ? ` <span class="sm">shop</span>` : "")}</td>
       <td class="num ${c.profit > 0 ? "brass" : "sm"}">${fmt(c.profit)}</td>
-      <td class="num sm hide-sm">${c.margin == null ? "\u2013"
-        : c.margin.toFixed(0) + "%"}</td>
-      <td class="num sm hide-sm">${r.exp ? r.exp.toLocaleString("en-GB") : "\u2013"}</td>
+      <td class="num sm hide-sm">${c.xp.school || c.margin == null
+        ? "\u2013" : c.margin.toFixed(0) + "%"}</td>
+      <td class="num sm hide-sm">${!c.xp.exp ? "\u2013"
+        : `<span${c.xp.x !== 1 || rat ? ' class="brass"' : ""}>${
+          fmt(Math.round(c.xp.exp))}</span>${c.xp.x > 1
+          ? `<span class="sm muted"> \u00d7${+c.xp.x.toFixed(2)}</span>` : ""}`}</td>
       <td class="num ${c.perXp != null && c.perXp < 0 ? "patina" : ""}">${
         c.perXp == null ? "\u2013" : c.perXp.toFixed(2)}</td>
     </tr>${openIds.has("c" + i) ? craftDetail(r, c) : ""}`).join("")}
@@ -4002,6 +4154,31 @@ function renderCraft(view, count, q) {
     render();
   });
   wireSort(); wireBotLinks();
+}
+
+/* One line saying what the experience column is counting, and the one
+   thing about it that is a guess. Only shown once something has been
+   set, because a reader who has not touched the controls is looking at
+   the plain figures from the wiki and needs no explanation of them. */
+function expNote() {
+  const bits = [];
+  if (rat) bits.push(`Rationality <b>${rat}</b> adds <b>${
+    +(rat * (XP.ratPer ?? 0.5)).toFixed(1)}</b> to every mix`);
+  if (godRank) bits.push(`rank <b>${godRank > 0 ? "+" + godRank : godRank}</b>
+    with the skill's god is <b>${godRank > 0 ? "+" : ""}${
+    godRank * (XP.godStep || 4)}%</b>`);
+  if (expDay) bits.push(`${esc(expDay)} \u2014 <b>${
+    esc(XP_DAYS[expDay].says)}</b>`);
+  if (atSchool) bits.push(`at a school you get double experience and
+    <b>no item</b>, so gold per xp is the whole cost of the mix`);
+  if (!bits.length) return "";
+  // The one assumption worth owning, and only where it could bite: the
+  // reading of Rationality changes nothing unless there is a
+  // multiplier for it to land before or after.
+  const guess = rat && (godRank || expDay || atSchool)
+    ? ` <span class="sm">Rationality is added before the multipliers -
+        the wiki reads that way without saying so.</span>` : "";
+  return `<p class="expnote">${bits.join(" \u00b7 ")}.${guess}</p>`;
 }
 
 function craftDetail(r, c) {
