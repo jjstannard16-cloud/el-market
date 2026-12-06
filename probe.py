@@ -116,19 +116,36 @@ def page_text(title):
 # 67 of the 170 maps carry a [[File:map_..._0512px.png]] on their page
 # and 103 carry nothing, Palon Vertas and Aeth Aelfan among them. The
 # creature pictures taught this lesson once already: the page is not
-# the index. So ask the wiki for every file whose name begins "Map"
-# and see how many there really are.
+# the index. So ask the wiki for every file whose name begins "Map".
+#
+# 500 at a time timed the wiki out, so it is asked in smaller pages
+# and each one is retried before giving up.
+import time
+
+
+def patient(**params):
+    for go in range(4):
+        try:
+            return api(**params)
+        except Exception as e:
+            print(f"   (retry {go + 1}: {type(e).__name__})")
+            time.sleep(4 * (go + 1))
+    raise SystemExit("the wiki would not answer")
+
+
 seen, cont = [], None
 while True:
     args = dict(action="query", list="allimages", aiprefix="Map",
-                ailimit=500, aiprop="url|size")
+                ailimit=100, aiprop="size")
     if cont:
         args["aicontinue"] = cont
-    body = api(**args)
+    body = patient(**args)
     seen += body.get("query", {}).get("allimages", [])
     cont = (body.get("continue") or {}).get("aicontinue")
     if not cont:
         break
-print(f"{len(seen)} files on the wiki whose name starts with Map")
+    time.sleep(0.4)
+
+print(f"TOTAL {len(seen)} files on the wiki whose name starts with Map")
 for f in sorted(seen, key=lambda f: f["name"]):
-    print(f"   {f['name']:52} {f.get('size', 0):>9}")
+    print(f"   FILE {f['name']}")
