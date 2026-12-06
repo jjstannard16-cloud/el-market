@@ -1,6 +1,12 @@
 {
  "_comment": "Map drawings mirrored from the EL wiki by el_map_images.py.",
  "maps": {
+  "Aeth Aelfan": {
+   "file": "aeth-aelfan.jpg",
+   "from": "Aeth_Aelfan_0512.png",
+   "thumb": "aeth-aelfan-sm.jpg",
+   "v": 1
+  },
   "Aeth Aelfan Cave": {
    "file": "aeth-aelfan-cave.jpg",
    "from": "map_aeth_aelfan_cave_0512px.png",
@@ -35,6 +41,12 @@
    "file": "carmien-manor.jpg",
    "from": "map_carmien_manor_0512px.png",
    "thumb": "carmien-manor-sm.jpg",
+   "v": 1
+  },
+  "Crystal Caverns": {
+   "file": "crystal-caverns.jpg",
+   "from": "Crystal_caverns.png",
+   "thumb": "crystal-caverns-sm.jpg",
    "v": 1
   },
   "Desert Pines": {
@@ -205,6 +217,12 @@
    "thumb": "melinis-sm.jpg",
    "v": 1
   },
+  "Melinis Ogre Cave": {
+   "file": "melinis-ogre-cave.jpg",
+   "from": "Melinis-OgreCave.png",
+   "thumb": "melinis-ogre-cave-sm.jpg",
+   "v": 1
+  },
   "Morcraven Marsh": {
    "file": "morcraven-marsh.jpg",
    "from": "map_morcraven_marsh_0512px.png",
@@ -257,6 +275,12 @@
    "file": "orvimon-s-crypt.jpg",
    "from": "map_orvimon_crypt_0512px.png",
    "thumb": "orvimon-s-crypt-sm.jpg",
+   "v": 1
+  },
+  "Palon Vertas": {
+   "file": "palon-vertas.jpg",
+   "from": "Palon_vertas_0512.png",
+   "thumb": "palon-vertas-sm.jpg",
    "v": 1
   },
   "Palon Vertas Underground": {
