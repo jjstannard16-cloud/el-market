@@ -58,6 +58,54 @@ def norm(name):
     return name[:1].upper() + name[1:]
 
 
+def squash(text):
+    return "".join(c for c in (text or "").lower() if c.isalnum())
+
+
+# A map drawing is 512 pixels across and named one of a few ways. The
+# 103 maps that name no picture on their page were taken to have none,
+# which was the creature-picture mistake over again: the page is not
+# the index. Palon Vertas has a drawing, filed as Palon_vertas_0512.png
+# - the same thing as map_palon_vertas_0512px.png without the prefix.
+#
+# Matched on the whole stem, never on a part of it. Matching on a part
+# offers Coal.png for the Coal Cave and Ale.png for the Healer's
+# Mists, because those are an ingredient's icon that happens to share
+# a word. 512 first, then a plain name; the 25px files are thumbnails
+# and too small to read.
+def shapes(name):
+    """The file stems that would be a drawing of this map, best first."""
+    m = squash(name)
+    return [f"map{m}0512px", f"{m}0512px", f"map{m}0512", f"{m}0512",
+            f"map{m}", m]
+
+
+def pick_from(listing, name):
+    """The best drawing for a map out of every file the wiki holds."""
+    for want in shapes(name):
+        for stem, real in listing.items():
+            if stem == want:
+                return real
+    return None
+
+
+def every_file(session):
+    """Every file on the wiki, by squashed stem."""
+    out, cont = {}, None
+    while True:
+        args = dict(action="query", list="allimages", ailimit=100,
+                    aiprop="size")
+        if cont:
+            args["aicontinue"] = cont
+        body = api(session, **args)
+        for f in body.get("query", {}).get("allimages", []):
+            out.setdefault(squash(f["name"].rsplit(".", 1)[0]), f["name"])
+        cont = (body.get("continue") or {}).get("aicontinue")
+        if not cont:
+            return out
+        time.sleep(PAUSE)
+
+
 def urls_for(session, names):
     """Where each named file actually lives."""
     found = {}
@@ -108,8 +156,26 @@ def main():
 
     session = requests.Session()
     session.headers.update(UA)
+
+    # The pages name 67 drawings. For the rest, look through every file
+    # the wiki holds rather than believing the page when it says
+    # nothing - see shapes() above for why the match is on the whole
+    # stem and not a part of it.
+    nameless = [m["name"] for m in maps if not m.get("pic")]
+    if nameless:
+        listing = every_file(session)
+        print(f"{len(listing)} files on the wiki; "
+              f"{len(nameless)} maps name no drawing")
+        found = 0
+        for name in nameless:
+            hit = pick_from(listing, name)
+            if hit:
+                want[name] = hit
+                found += 1
+        print(f"  {found} of them have one anyway, under another name")
+
     urls = urls_for(session, sorted(set(want.values())))
-    print(f"{len(want)} maps name a drawing, {len(urls)} of those exist")
+    print(f"{len(want)} maps have a drawing named, {len(urls)} of those exist")
 
     have, got, failed, skipped = {}, 0, 0, 0
     for name, filename in want.items():
