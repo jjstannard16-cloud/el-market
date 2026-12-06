@@ -112,29 +112,23 @@ def page_text(title):
     return None
 
 
-# ---- what is the real ceiling on Rationality? ----------------------
-# Basic attributes cap at 52 and a cross attribute is the half-sum of
-# two basics, so 52 should be the cap. But the Attributes page says
-# potions move basic attributes and with them the cross attributes,
-# and that this does raise mixing experience. By how much, and off
-# which two basics does Rationality come?
-for title in ["Potion of Reasoning", "Potion of Will", "Potion of Wildness",
-              "Potion of Physique", "Potion of Coordination",
-              "Potion of Vitality", "Reasoning", "Will",
-              "Monster Magnificence", "Perks"]:
-    text = page_text(title)
-    print("=" * 72)
-    if text is None:
-        print(f"{title}: no such page")
-        continue
-    print(f"{title}: {len(text)} bytes")
-    print(text[:3000])
-
-# Anything on the wiki that names Rationality at all.
-print("#" * 72)
-body = api(action="query", list="search", srsearch="insource:/Rationality/",
-           srlimit=40, srprop="snippet")
-import re as _re
-for hit in body.get("query", {}).get("search", []):
-    print(f"   {hit['title']:36} "
-          f"{_re.sub(r'<[^>]+>', '', hit.get('snippet',''))[:120]}")
+# ---- are there map drawings the pages do not name? -----------------
+# 67 of the 170 maps carry a [[File:map_..._0512px.png]] on their page
+# and 103 carry nothing, Palon Vertas and Aeth Aelfan among them. The
+# creature pictures taught this lesson once already: the page is not
+# the index. So ask the wiki for every file whose name begins "Map"
+# and see how many there really are.
+seen, cont = [], None
+while True:
+    args = dict(action="query", list="allimages", aiprefix="Map",
+                ailimit=500, aiprop="url|size")
+    if cont:
+        args["aicontinue"] = cont
+    body = api(**args)
+    seen += body.get("query", {}).get("allimages", [])
+    cont = (body.get("continue") or {}).get("aicontinue")
+    if not cont:
+        break
+print(f"{len(seen)} files on the wiki whose name starts with Map")
+for f in sorted(seen, key=lambda f: f["name"]):
+    print(f"   {f['name']:52} {f.get('size', 0):>9}")
