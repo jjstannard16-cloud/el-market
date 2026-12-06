@@ -372,6 +372,14 @@
   .mapbig { width: min(100%, 560px); border: 1px solid var(--line-2);
             border-radius: 3px; display: block; }
   .mapside { flex: 1 1 320px; min-width: 0; }
+  /* Without a drawing there is nothing for the description to sit
+     beside, and holding it to a column leaves a hole where a reader
+     looks for the map. It runs wider instead, and the fact that the
+     wiki has no drawing is said rather than left to be inferred from
+     a blank. */
+  .maptop.nopic .mapabout, .maptop.nopic .mapnotes { max-width: 86ch; }
+  .maptile { display: flex; align-items: center; justify-content: center;
+             text-align: center; padding: 0 10px; }
   .mapabout { max-width: 62ch; margin-bottom: 14px; }
   .mapnotes { max-width: 62ch; margin: 0 0 14px; padding-left: 18px;
               font-size: var(--t-sm); color: var(--muted); }
@@ -2404,7 +2412,8 @@ function renderMaps(view, count, q) {
     encodeURIComponent(m.name)}">
     ${m.thumb ? `<img src="${m.mapBase || DATA.meta.mapBase}${m.thumb}"
         loading="lazy" alt="">`
-      : `<span class="noimg maptile"></span>`}
+      : `<span class="noimg maptile"><span class="sm muted">no drawing on
+          the wiki</span></span>`}
     <span class="mapname">${esc(m.name)}${m.short
       ? ` <span class="sm muted">${esc(m.short)}</span>` : ""}</span>
     <span class="sm muted">${[
@@ -2580,7 +2589,7 @@ function renderOneMap(view, count) {
       ${m.inside_of ? `<span class="count">inside ${
         mapLink(m.inside_of)}</span>` : ""}
     </div>
-    <div class="maptop">
+    <div class="maptop${m.img ? "" : " nopic"}">
       ${m.img ? `<img class="mapbig" src="${base}${m.img}" alt="Map of ${
         esc(m.name)}">` : ""}
       <div class="mapside">
@@ -2597,6 +2606,8 @@ function renderOneMap(view, count) {
           ${(m.bots || []).length ? `<span class="fact"><svg class="ic">
             <use href="#i-bots"/></svg>${m.bots.length} bot${
             m.bots.length === 1 ? "" : "s"}</span>` : ""}
+          ${m.img ? "" : `<span class="fact muted">no drawing of this map
+            on the wiki</span>`}
         </div>
       </div>
     </div>
