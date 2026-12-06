@@ -102,13 +102,20 @@ MAP_SHORT = {
     "votd": "Valley of the Dwarves", "votd main": "Valley of the Dwarves",
     "tg": "Tarsengaard", "nc": "Nordcarn", "mm": "Morcraven Marsh",
     "gp": "Grubani Peninsula", "td": "Tahraji Desert",
-    "kf": "Kilaran Field", "skf": "Kilaran Field", "nkf": "North Kilaran",
-    "rot": "Ruins of Tirnym", "cc": "Crystal Cavern",
-    "mel": "Melinis", "pv": "Palon Vertas", "isca": "Iscarlith",
+    # SKF is Southern Kilaran, which is its own map one exit south of
+    # Kilaran Field - not a way of writing KF. It pointed at Kilaran
+    # Field for 557 broadcasts. There is no northern Kilaran at all, so
+    # "nkf" is gone rather than guessed at.
+    "kf": "Kilaran Field", "skf": "Southern Kilaran",
+    "rot": "Ruins of Tirnym", "cc": "Crystal Caverns",
+    "mel": "Melinis", "pv": "Palon Vertas", "isca": "Iscalrith",
     "zi": "Zirakinbar", "zira": "Zirakinbar", "irin": "Irinveron",
     "sedi": "Sedicolis", "ida": "Idaloran", "hur": "Hurquin",
-    "wv": "Willowvine Forest", "ev": "Emerald Valley",
-    "evtr": "Emerald Valley", "ku": "Kusamura", "ep": "Egratia Point",
+    # EVTR is the Emerald Valley Trade Route, which is the map's whole
+    # name; the valley on its own is not a map, so bare "ev" is gone.
+    "wv": "Willowvine Forest",
+    "evtr": "Emerald Valley Trade Route", "ku": "Kusamura Jungle",
+    "ep": "Egratia Point",
     "ii": "Imbroglio Islands", "aa": "Aeth Aelfan",
     "iotf": "Isle of the Forgotten", "nrm": "North Redmoon",
     "srm": "South Redmoon",
@@ -321,21 +328,47 @@ def load(db_path):
         return out
 
     # Where a broadcast says the monsters are. Used by the invasion
-    # boards and, further down, by the live reading - which is the
-    # whole point of a count: 4,270 still up tells nobody where to go.
-    words = sorted(MAP_TO_CONTINENT, key=len, reverse=True)
+    # boards and by the live reading - which is the whole point of a
+    # count: 4,270 still up tells nobody where to go.
+    #
+    # The names come from the wiki's own list rather than from the
+    # hand-kept CONTINENTS above, which holds 41 of the 170 maps. That
+    # list was doing three things wrong at once: 136 maps could not be
+    # recognised at all; seven of its 41 names are not maps; and the
+    # match returned name.title(), so writing "valley of the dwarves"
+    # out in full produced "Valley Of The Dwarves" and a link to
+    # nothing. Reading the real list fixes all three, and lets the
+    # shorthand be checked against it instead of trusted.
+    map_rows = []
+    if os.path.exists(MAPS_FILE):
+        with open(MAPS_FILE, encoding="utf-8") as f:
+            map_rows = json.load(f).get("maps", [])
+    real_map = {m["name"].lower(): m["name"] for m in map_rows}
+    for low_name in MAP_TO_CONTINENT:
+        real_map.setdefault(low_name, low_name.title())
+    words = sorted(real_map, key=len, reverse=True)
+
+    # A shorthand is only worth as much as the map it names. Five of
+    # the 34 named maps that do not exist - "Crystal Cavern" for
+    # Crystal Caverns, "Iscarlith" for Iscalrith - so every invasion
+    # tagged with one linked nowhere. Any that still does not resolve
+    # is dropped here and said out loud, rather than left to rot.
+    short_map = {k: real_map[v.lower()] for k, v in MAP_SHORT.items()
+                 if v.lower() in real_map}
+    gone = sorted(set(MAP_SHORT) - set(short_map))
+    if gone:
+        print("  shorthand naming no map, ignored: "
+              + ", ".join(f"{k} -> {MAP_SHORT[k]}" for k in gone))
 
     def maps_in(text):
         """Every map a broadcast names, full names and shorthand."""
         low = " " + re.sub(r"[^a-z0-9 ]", " ", text.lower()) + " "
         found = []
         for word in words:
-            if f" {word} " in low:
-                real = word.title()
-                if real not in found:
-                    found.append(real)
+            if f" {word} " in low and real_map[word] not in found:
+                found.append(real_map[word])
         if not found:
-            for short, real in MAP_SHORT.items():
+            for short, real in short_map.items():
                 if f" {short} " in low and real not in found:
                     found.append(real)
         return found
@@ -1016,10 +1049,8 @@ def load(db_path):
             npc_pics = {k: v["file"] for k, v in
                         json.load(f).get("npcs", {}).items() if v.get("file")}
 
-    maps = []
-    if os.path.exists(MAPS_FILE):
-        with open(MAPS_FILE, encoding="utf-8") as f:
-            maps = json.load(f).get("maps", [])
+    maps = map_rows          # read further up, to check the shorthand
+    if maps:
         pics = {}
         if os.path.exists(MAP_IMAGES_FILE):
             with open(MAP_IMAGES_FILE, encoding="utf-8") as f:
