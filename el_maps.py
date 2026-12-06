@@ -50,7 +50,11 @@ LANDS = {"Seridia maps": "Seridia", "Irilion maps": "Irilion"}
 
 SECTION = re.compile(r"^(=+)\s*(.+?)\s*=+\s*$", re.M)
 # [[Target|Label]] or [[Target]]
-LINK = re.compile(r"\[\[(?!File:|:?Category:)([^\]|#]+)(?:\|([^\]]*))?\]\]")
+# A link's target can carry an anchor - [[Acronyms#I|IP]] - and
+# excluding # from the target meant those were left on the page with
+# their brackets showing. The anchor is dropped and the words kept.
+LINK = re.compile(
+    r"\[\[(?!File:|:?Category:)([^\]|]+?)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
 FILE = re.compile(r"\[\[File:([^\]|]+)[^\]]*\]\]", re.I)
 # '''[84,39]''' is the wiki's pick; [14,28] is another of the same thing.
 SPOT = re.compile(r"(''')?\[\s*(\d{1,4})\s*,\s*(\d{1,4})\s*\]")
@@ -107,6 +111,11 @@ def plain(text):
     text = FILE.sub(" ", text)
     text = LINK.sub(lambda m: (m.group(2) or m.group(1)).strip(), text)
     text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
+    # A comment whose closing --> sat on a bullet line survives the
+    # line above, because the bullet was already taken out: 74 of the
+    # 170 descriptions ended on a bare "<!--". Anything still open
+    # runs to the end of the text, so the rest of the text goes.
+    text = re.sub(r"<!--.*", " ", text, flags=re.S)
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("'''", "").replace("''", "")
     return " ".join(text.split())
