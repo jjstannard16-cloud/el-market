@@ -66,7 +66,12 @@
    "npcs": [],
    "harvest": [],
    "creatures": [],
-   "specials": [],
+   "specials": [
+    {
+     "name": "Aluwen - Goddess of Defense Quests",
+     "page": "Aluwen"
+    }
+   ],
    "inside": [],
    "exits": [
     {
@@ -335,7 +340,7 @@
    "name": "Coal Cave",
    "land": "Seridia",
    "full": "Coal Cave",
-   "about": "As the name suggests, this place is one of the better places for the young traveller to acquire this useful mineral. <!--",
+   "about": "As the name suggests, this place is one of the better places for the young traveller to acquire this useful mineral.",
    "notes": [],
    "pic": null,
    "photo": "Desert Pines.png",
@@ -1852,7 +1857,7 @@
    "name": "Diamond Cave",
    "land": "Seridia",
    "full": "Diamond Cave",
-   "about": "Often used because of the short walk to Nordcarn's storage. <!--",
+   "about": "Often used because of the short walk to Nordcarn's storage.",
    "notes": [],
    "pic": "map_diamond_cave_0512px.png",
    "photo": "White Stone.png",
@@ -1954,7 +1959,7 @@
    "name": "Eastern Cave",
    "land": "Seridia",
    "full": "Eastern Cave",
-   "about": "This cave connects Portland and White Stone. It is a place where many players sit and harvest sapphires to make water essences. As such it is also known as \"Sapphire Cave\". <!--",
+   "about": "This cave connects Portland and White Stone. It is a place where many players sit and harvest sapphires to make water essences. As such it is also known as \"Sapphire Cave\".",
    "notes": [],
    "pic": null,
    "photo": "Portland.png",
@@ -2119,7 +2124,12 @@
    "npcs": [],
    "harvest": [],
    "creatures": [],
-   "specials": [],
+   "specials": [
+    {
+     "name": "Elandria - Goddess of Alchemy Quests",
+     "page": "Elandria"
+    }
+   ],
    "inside": [],
    "exits": [
     {
@@ -2246,7 +2256,12 @@
      "what": "(x1)"
     }
    ],
-   "specials": [],
+   "specials": [
+    {
+     "name": "Glilin - God of Manufacturing Quests",
+     "page": "Glilin"
+    }
+   ],
    "inside": [],
    "exits": [
     {
@@ -3657,7 +3672,7 @@
    "name": "Isla Prima Cave",
    "land": "Seridia",
    "full": "Isla Prima Cave",
-   "about": "Due to it's rat population, this cave in Isla Prima is also referred to as the \"[[Acronyms#I|IP]] rat cave\". You can't miss it walking from the Beam to the boat. <!--",
+   "about": "Due to it's rat population, this cave in Isla Prima is also referred to as the \"IP rat cave\". You can't miss it walking from the Beam to the boat.",
    "notes": [],
    "pic": null,
    "photo": "Isla Prima.png",
@@ -3716,7 +3731,7 @@
    "name": "Isla Prima Spider Cave",
    "land": "Seridia",
    "full": "Isla Prima Spider Cave",
-   "about": "A hidden cave in Isla Prima with several Small Spiders. This cave also have some Fruits and Quartz minerals to harvest. <!--",
+   "about": "A hidden cave in Isla Prima with several Small Spiders. This cave also have some Fruits and Quartz minerals to harvest.",
    "notes": [],
    "pic": null,
    "photo": "Isla Prima.png",
@@ -3855,7 +3870,12 @@
      "what": "(x3)"
     }
    ],
-   "specials": [],
+   "specials": [
+    {
+     "name": "Jayden - Goddess of Potioning Quests",
+     "page": "Jayden"
+    }
+   ],
    "inside": [],
    "exits": [
     {
@@ -4282,7 +4302,12 @@
    ],
    "harvest": [],
    "creatures": [],
-   "specials": [],
+   "specials": [
+    {
+     "name": "LaForge - God of Engineering Quests",
+     "page": "LaForge"
+    }
+   ],
    "inside": [],
    "exits": [
     {
@@ -4866,7 +4891,7 @@
    "name": "Many Quartzes Cave",
    "land": "Seridia",
    "full": "Many Quartzes Cave",
-   "about": "The secret Cave in Ruins of Tirnym with many Quartzes. <!--",
+   "about": "The secret Cave in Ruins of Tirnym with many Quartzes.",
    "notes": [],
    "pic": null,
    "photo": "Ruins of Tirnym.png",
@@ -6697,6 +6722,10 @@
       }
      ],
      "what": "the god of attack"
+    },
+    {
+     "name": "Mortos - God of Attack Quests",
+     "page": "Mortos"
     }
    ],
    "inside": [],
@@ -6721,7 +6750,7 @@
    "name": "Nightshade Clan's Hideout",
    "land": "Seridia",
    "full": "Nightshade Clan's Hideout",
-   "about": "The hideout of the Nightshade Clan, beneath the Ruins of Tirnym, consist in a group of rooms with several hidden escape routes. <!--",
+   "about": "The hideout of the Nightshade Clan, beneath the Ruins of Tirnym, consist in a group of rooms with several hidden escape routes.",
    "notes": [],
    "pic": null,
    "photo": "Ruins of Tirnym.png",
@@ -7644,7 +7673,7 @@
    "name": "North Cave",
    "land": "Seridia",
    "full": "North Cave",
-   "about": "WARNING! This map is PK! This cave is by far the best location to harvest Turquoise and the only is Seridia (C1). <!--",
+   "about": "WARNING! This map is PK! This cave is by far the best location to harvest Turquoise and the only is Seridia (C1).",
    "notes": [],
    "pic": null,
    "photo": "Nordcarn.png",
@@ -7760,7 +7789,7 @@
    "name": "Ogre Room",
    "land": "Seridia",
    "full": "Ogre Room",
-   "about": "A hidden abandoned room in White Stone with a Ogre and a Troll. <!--",
+   "about": "A hidden abandoned room in White Stone with a Ogre and a Troll.",
    "notes": [],
    "pic": null,
    "photo": "White Stone.png",
@@ -9205,7 +9234,12 @@
      "page": "Red Snake"
     }
    ],
-   "specials": [],
+   "specials": [
+    {
+     "name": "Selain - God of Summoning Quests",
+     "page": "Selain"
+    }
+   ],
    "inside": [],
    "exits": [
     {
@@ -9343,7 +9377,7 @@
    "name": "Seridia Underworld",
    "land": "Seridia",
    "full": "Seridia Underworld",
-   "about": "This is the Underworld of Seridia (C1). You are teleported to this map if you die for whatever reasons in any map of Seridia. To reach the exit of this underworld, a player only need walk to the middle-north of the map. Exiting this underworld takes the player to approximately the #beam me up spot of IP. #Beam me up and other teleport actions are blocked in the underworld. For additional information about Underworlds check the Underworld page. <!--",
+   "about": "This is the Underworld of Seridia (C1). You are teleported to this map if you die for whatever reasons in any map of Seridia. To reach the exit of this underworld, a player only need walk to the middle-north of the map. Exiting this underworld takes the player to approximately the #beam me up spot of IP. #Beam me up and other teleport actions are blocked in the underworld. For additional information about Underworlds check the Underworld page.",
    "notes": [],
    "pic": "map_seridia_underworld_0512px.png",
    "photo": null,
@@ -10070,7 +10104,7 @@
    "name": "Tahraji Desert",
    "land": "Seridia",
    "full": "Tahraji Desert",
-   "about": "The Ruins of Matajin are in the north, and Mortos Valley is in the south along with Tahraji Dragon Cave. There is an oasis near the middle of the map and a [[Summoning#Summoning Arenas|summoning arena]] offshore in the Ghealan Ocean. There is also a tent safe to rest in Mortos Valley. WARNING! This map is PK! You cannot use #beam me in this map - it is not true from ALL PK Maps. Rostogol Stones do not work here, either. However, it is a LEGACY map from back in the days when things did not require a cooldown period, so everything has a cooldown of 1. This is a major advantage, if you can find a secluded space to mix.",
+   "about": "The Ruins of Matajin are in the north, and Mortos Valley is in the south along with Tahraji Dragon Cave. There is an oasis near the middle of the map and a summoning arena offshore in the Ghealan Ocean. There is also a tent safe to rest in Mortos Valley. WARNING! This map is PK! You cannot use #beam me in this map - it is not true from ALL PK Maps. Rostogol Stones do not work here, either. However, it is a LEGACY map from back in the days when things did not require a cooldown period, so everything has a cooldown of 1. This is a major advantage, if you can find a secluded space to mix.",
    "notes": [],
    "pic": "map_tahraji_desert_0512px.png",
    "photo": "Tahraji Desert.png",
@@ -10295,6 +10329,11 @@
     }
    ],
    "specials": [
+    {
+     "name": "Summoning arena",
+     "page": "Summoning",
+     "what": "you can get there by using some sort of globes (two blue, one red) in a ruin in the north-east @ 255,308. Teleportation ability is recommended so you do not get"
+    },
     {
      "name": "cooldown",
      "page": "cooldown",
@@ -12137,7 +12176,12 @@
    ],
    "harvest": [],
    "creatures": [],
-   "specials": [],
+   "specials": [
+    {
+     "name": "Unolas - God of Magic Quests",
+     "page": "Unolas"
+    }
+   ],
    "inside": [],
    "exits": [
     {
@@ -13286,7 +13330,7 @@
        "pick": false
       }
      ],
-     "what": "[[Invasions#Global Invasion Warning System|Global Invasion Warning System]] maintenance NPC at the docks in Lakeside Village"
+     "what": "Global Invasion Warning System maintenance NPC at the docks in Lakeside Village"
     },
     {
      "name": "Mira",
@@ -14216,6 +14260,18 @@
      ]
     },
     {
+     "name": "Summoners Arena",
+     "page": "Summoning",
+     "at": [
+      {
+       "x": 161,
+       "y": 92,
+       "pick": false
+      }
+     ],
+     "what": "in Grahm's Village"
+    },
+    {
      "name": "School",
      "page": "Skill Schools",
      "at": [
@@ -14728,7 +14784,12 @@
    "npcs": [],
    "harvest": [],
    "creatures": [],
-   "specials": [],
+   "specials": [
+    {
+     "name": "Zarin - Goddess of Crafting Quests",
+     "page": "Zarin"
+    }
+   ],
    "inside": [],
    "exits": [
     {
@@ -17526,7 +17587,7 @@
    "name": "Egratia Point",
    "land": "Irilion",
    "full": "Egratia Point",
-   "about": "Egratia Point is where fighters will come to battle Cyclops to sharpen their skills. <!--",
+   "about": "Egratia Point is where fighters will come to battle Cyclops to sharpen their skills.",
    "notes": [],
    "pic": "map_egratia_point_0512px.png",
    "photo": "Egratia Point.png",
@@ -19531,7 +19592,7 @@
    "name": "Hulda",
    "land": "Irilion",
    "full": "Hulda",
-   "about": "Beware: PK Map! This is a bare and desolate place of great coldness. There is naught here to interest a harvester and extreme danger from fierce beasts. But if you enjoy arctic landscapes, it might profit you to roam through it. <!--",
+   "about": "Beware: PK Map! This is a bare and desolate place of great coldness. There is naught here to interest a harvester and extreme danger from fierce beasts. But if you enjoy arctic landscapes, it might profit you to roam through it.",
    "notes": [],
    "pic": "map_hulda_0512px.png",
    "photo": "Hulda.png",
@@ -21187,7 +21248,7 @@
    "name": "Imbroglio Islands",
    "land": "Irilion",
    "full": "Imbroglio Islands",
-   "about": "The Imbroglio Islands are a chain of islands (Galio, Llo, Brio, Tio, Moglo, Sladoth) connected via caves and mazes with many PK areas. It is a snow bound land with limited visibility and dangerous monsters. Many come seeking fortune harvesting Hydrogenium Ore. <!--",
+   "about": "The Imbroglio Islands are a chain of islands (Galio, Llo, Brio, Tio, Moglo, Sladoth) connected via caves and mazes with many PK areas. It is a snow bound land with limited visibility and dangerous monsters. Many come seeking fortune harvesting Hydrogenium Ore.",
    "notes": [],
    "pic": "map_imbroglio_islands_0512px.png",
    "photo": "Imbroglio Islands.png",
@@ -21620,7 +21681,7 @@
    "name": "Irilion Underworld",
    "land": "Irilion",
    "full": "Irilion Underworld",
-   "about": "This is the Underworld of Irilion (C2). You are teleported to this map if you die for whatever reasons in any map of Irilion. Reaching the exit of this underworld is more complex than Seridia's underworld, where the player may have to use some map objects in order to escape. Additionally, while the exit is located middle-south, the player cannot walk directly south to reach it. Exiting this underworld takes the player to Idaloran cemetery not far from the boats. #Beam me up and other teleport actions are blocked in the underworld. For additional information about Underworlds check the Underworld page. <!--",
+   "about": "This is the Underworld of Irilion (C2). You are teleported to this map if you die for whatever reasons in any map of Irilion. Reaching the exit of this underworld is more complex than Seridia's underworld, where the player may have to use some map objects in order to escape. Additionally, while the exit is located middle-south, the player cannot walk directly south to reach it. Exiting this underworld takes the player to Idaloran cemetery not far from the boats. #Beam me up and other teleport actions are blocked in the underworld. For additional information about Underworlds check the Underworld page.",
    "notes": [],
    "pic": "map_irilion_underworld_0512px.png",
    "photo": null,
@@ -31623,6 +31684,18 @@
       }
      ],
      "what": "school? - (not working - 12 December 2010)"
+    },
+    {
+     "name": "Summoning arena",
+     "page": "Summoning",
+     "at": [
+      {
+       "x": 70,
+       "y": 141,
+       "pick": false
+      }
+     ],
+     "what": "(Warning: 5 heat damage at entrance, 4 in the center)"
     }
    ],
    "inside": [],
@@ -31653,7 +31726,7 @@
    "name": "Wyrmgoth Underground",
    "land": "Irilion",
    "full": "Wyrmgoth Underground",
-   "about": "The passage into the Wyrmgoth Underground is a secret. This is a map full of resources and dangerous creatures. It can be used as a passage from the safe area to the PK area of Aeth Aelfan. It also contains a Life Essence factory and a Steel Bar factory. <!--",
+   "about": "The passage into the Wyrmgoth Underground is a secret. This is a map full of resources and dangerous creatures. It can be used as a passage from the safe area to the PK area of Aeth Aelfan. It also contains a Life Essence factory and a Steel Bar factory.",
    "notes": [],
    "pic": null,
    "photo": "Aeth Aelfan.png",
@@ -32060,7 +32133,7 @@
    "name": "Arius Caves",
    "land": "Irilion",
    "full": "Arius Caves",
-   "about": "An old copper mine now inhabited by two hobgoblins. <!--",
+   "about": "An old copper mine now inhabited by two hobgoblins.",
    "notes": [],
    "pic": null,
    "photo": "Arius.png",
@@ -32100,7 +32173,7 @@
    "name": "Arius Coal Cave",
    "land": "Irilion",
    "full": "Arius Coal Cave",
-   "about": "A small Cave in Arius with Coal. <!--",
+   "about": "A small Cave in Arius with Coal.",
    "notes": [],
    "pic": null,
    "photo": "Arius.png",
@@ -32162,6 +32235,18 @@
    "creatures": [],
    "specials": [
     {
+     "name": "Summoning Arena",
+     "page": "Summoning",
+     "at": [
+      {
+       "x": 61,
+       "y": 186,
+       "pick": false
+      }
+     ],
+     "what": "(lower level)"
+    },
+    {
      "name": "Arius",
      "page": "Arius",
      "at": [
@@ -32188,7 +32273,7 @@
    "name": "Bethel Cave",
    "land": "Irilion",
    "full": "Bethel \"PK\" Cave",
-   "about": "A winding tunnel with lots of lava streams and pools. It has Emeralds and Sulfur that can be harvested, but there are safer areas to harvest these items. <!--",
+   "about": "A winding tunnel with lots of lava streams and pools. It has Emeralds and Sulfur that can be harvested, but there are safer areas to harvest these items.",
    "notes": [
     "WARNING! This map is PK!",
     "This cave does heat damage, so wearing leather armor is a good idea.",
@@ -32260,7 +32345,7 @@
    "name": "Bethel Mine",
    "land": "Irilion",
    "full": "Bethel Mine",
-   "about": "<!--",
+   "about": "",
    "notes": [],
    "pic": "map_bethel_caves_0512px.png",
    "photo": "Bethel.png",
@@ -32443,7 +32528,7 @@
    "name": "Sunken Ship",
    "land": "Irilion",
    "full": "Sunken Ship",
-   "about": "The interior of a sunken Ship in Bethel. <!--",
+   "about": "The interior of a sunken Ship in Bethel.",
    "notes": [],
    "pic": null,
    "photo": "Bethel.png",
@@ -32603,7 +32688,7 @@
    "name": "Target Cave",
    "land": "Irilion",
    "full": "Target Cave, \"The bird is the word\"",
-   "about": "A secret cave in Bethel with a few dangerous creatures. \"The bird is the word\". <!--",
+   "about": "A secret cave in Bethel with a few dangerous creatures. \"The bird is the word\".",
    "notes": [],
    "pic": null,
    "photo": "Bethel.png",
@@ -32656,7 +32741,7 @@
    "name": "Monster Lair",
    "land": "Irilion",
    "full": "Monster Lair",
-   "about": "A PK Cave full of monsters in the Barrenlands of Sorrow, Emerald Valley Trade Route. <!--",
+   "about": "A PK Cave full of monsters in the Barrenlands of Sorrow, Emerald Valley Trade Route.",
    "notes": [],
    "pic": null,
    "photo": "Emerald Valley Trade Route.png",
@@ -32707,7 +32792,7 @@
    "name": "Tavern Cellar",
    "land": "Irilion",
    "full": "Tavern Cellar",
-   "about": "Just a dusty old Cellar beneath the Scarlett Wish Tavern in Emerald Valley Trade Route. <!--",
+   "about": "Just a dusty old Cellar beneath the Scarlett Wish Tavern in Emerald Valley Trade Route.",
    "notes": [],
    "pic": null,
    "photo": "Emerald Valley Trade Route.png",
@@ -32955,7 +33040,7 @@
    "name": "Waveneck Caves",
    "land": "Irilion",
    "full": "Waveneck Caves",
-   "about": "A cave system in northwest Glacmor on the coast of the Winterglace Sea. <!--",
+   "about": "A cave system in northwest Glacmor on the coast of the Winterglace Sea.",
    "notes": [],
    "pic": null,
    "photo": "Glacmor.png",
@@ -33170,7 +33255,7 @@
    "name": "Hurquin Cave",
    "land": "Irilion",
    "full": "Hurquin Cave",
-   "about": "<!--",
+   "about": "",
    "notes": [],
    "pic": null,
    "photo": "Hurquin.png",
@@ -33381,7 +33466,7 @@
    "name": "Hurquin Crypt",
    "land": "Irilion",
    "full": "Hurquin Crypt",
-   "about": "A Crypt full of monsters deep inside Hurquin Cave. <!--",
+   "about": "A Crypt full of monsters deep inside Hurquin Cave.",
    "notes": [],
    "pic": "map_hurquin_crypt_0512px.png",
    "photo": "Hurquin.png",
@@ -33438,7 +33523,7 @@
    "name": "Rose Island",
    "land": "Irilion",
    "full": "Rose Island",
-   "about": "A deserted and isolated Island near Hurquin with just a few Roses to harvest. <!--",
+   "about": "A deserted and isolated Island near Hurquin with just a few Roses to harvest.",
    "notes": [],
    "pic": null,
    "photo": "Hurquin.png",
@@ -33641,7 +33726,7 @@
    "name": "Idaloran Mines",
    "land": "Irilion",
    "full": "Idaloran Mines",
-   "about": "<!--",
+   "about": "",
    "notes": [
     "West entrance to Mines - [256,206]",
     "East entrance to Mines - [702,192]",
@@ -33806,7 +33891,7 @@
    "name": "Imbroglio Fluffy Cave",
    "land": "Irilion",
    "full": "Imbroglio Fluffy Cave",
-   "about": "\"A cave that's very fluffy\" It connects the Isles of Tio and Moglo in the Imbroglio Islands. <!--",
+   "about": "\"A cave that's very fluffy\" It connects the Isles of Tio and Moglo in the Imbroglio Islands.",
    "notes": [],
    "pic": null,
    "photo": "Imbroglio Islands.png",
@@ -33844,7 +33929,7 @@
    "name": "Oblivion Fire Maze",
    "land": "Irilion",
    "full": "Oblivion Fire Maze",
-   "about": "This area is PK , and have Heat damage, this is your last challenge in the Hydro way. \"Find Our White Brother\" <!--",
+   "about": "This area is PK , and have Heat damage, this is your last challenge in the Hydro way. \"Find Our White Brother\"",
    "notes": [],
    "pic": null,
    "photo": "Imbroglio Islands.png",
@@ -33923,7 +34008,7 @@
    "name": "Yeti Cave",
    "land": "Irilion",
    "full": "Yeti Cave",
-   "about": "In the southeast corner of Daa Gri, at [708,147], which contains several harvestables as well as Yeti and Fluffy Rabbit creatures. <!--",
+   "about": "In the southeast corner of Daa Gri, at [708,147], which contains several harvestables as well as Yeti and Fluffy Rabbit creatures.",
    "notes": [],
    "pic": "map_irinveron_caves_0512px.png",
    "photo": "Irinveron.png",
@@ -34067,7 +34152,7 @@
    "name": "Daa Gri East Cave",
    "land": "Irilion",
    "full": "Daa Gri East Cave",
-   "about": "<!--",
+   "about": "",
    "notes": [
     "There are 2 Daa Gri caves in Irinveron, the East one, is the home of 2 Frost Trolls."
    ],
@@ -34120,7 +34205,7 @@
    "name": "Blue Dragon Cave",
    "land": "Irilion",
    "full": "Blue Dragon Cave",
-   "about": "In the far southwest in Polar Bear Cove, at [84,98]. Contains the Blue Dragon, a pile of gold and leads to Iringold's temple. <!--",
+   "about": "In the far southwest in Polar Bear Cove, at [84,98]. Contains the Blue Dragon, a pile of gold and leads to Iringold's temple.",
    "notes": [],
    "pic": null,
    "photo": "Irinveron.png",
@@ -34148,7 +34233,7 @@
    "name": "Lastrii Temple Cave",
    "land": "Irilion",
    "full": "Lastrii Temple Cave",
-   "about": "Near the village of Lastrii in the southwest, at [161,183], is a C-shaped cave <!--",
+   "about": "Near the village of Lastrii in the southwest, at [161,183], is a C-shaped cave",
    "notes": [],
    "pic": null,
    "photo": "Irinveron.png",
@@ -34208,7 +34293,7 @@
    "name": "Harvesting Cave",
    "land": "Irilion",
    "full": "Harvesting Cave",
-   "about": "A huge harvesting cave, entered via the C-shaped cave Lastrii Temple Cave, near the Lastrii village. Contains a variety of minerals and ores. <!--",
+   "about": "A huge harvesting cave, entered via the C-shaped cave Lastrii Temple Cave, near the Lastrii village. Contains a variety of minerals and ores.",
    "notes": [],
    "pic": null,
    "photo": "Irinveron.png",
@@ -34395,7 +34480,7 @@
    "name": "Draegoni Silver Cave",
    "land": "Irilion",
    "full": "Draegoni Silver Cave",
-   "about": "A cave with silver ore in Iscalrith City. <!--",
+   "about": "A cave with silver ore in Iscalrith City.",
    "notes": [],
    "pic": null,
    "photo": "Iscalrith.png",
@@ -34443,7 +34528,7 @@
    "name": "Iscalrith Dungeon",
    "land": "Irilion",
    "full": "Iscalrith Dungeon",
-   "about": "Iscalrith Dungeon is a complex Cave system under the Iscalrith City, most of the Caves have Yetis. <!--",
+   "about": "Iscalrith Dungeon is a complex Cave system under the Iscalrith City, most of the Caves have Yetis.",
    "notes": [],
    "pic": null,
    "photo": "Iscalrith.png",
@@ -34601,7 +34686,7 @@
    "name": "Iscalrith-Trassian Passage",
    "land": "Irilion",
    "full": "Iscalrith-Trassian Passage",
-   "about": "The old HE cave is now just the Iscalrith-Trassian Passage, with only some Blue Quartz <!--",
+   "about": "The old HE cave is now just the Iscalrith-Trassian Passage, with only some Blue Quartz",
    "notes": [],
    "pic": null,
    "photo": "Iscalrith.png",
@@ -34713,7 +34798,7 @@
    "name": "Chimney Window",
    "land": "Irilion",
    "full": "Chimney Window",
-   "about": "A secret Cave with a few harvestables minerals and a couple Arctic Chimerans. <!--",
+   "about": "A secret Cave with a few harvestables minerals and a couple Arctic Chimerans.",
    "notes": [],
    "pic": null,
    "photo": "Isle of the Forgotten.png",
@@ -34791,7 +34876,7 @@
    "name": "Oblivio Cave",
    "land": "Irilion",
    "full": "Oblivio Cave",
-   "about": "A secret access Cave guarded by Armed Skeletons with some ores and flowers. <!--",
+   "about": "A secret access Cave guarded by Armed Skeletons with some ores and flowers.",
    "notes": [],
    "pic": null,
    "photo": "Isle of the Forgotten.png",
@@ -34896,7 +34981,7 @@
    "name": "Snowman Room",
    "land": "Irilion",
    "full": "Snowman Room",
-   "about": "A secret Cave with a few harvestables and a couple of Armed Orcs. <!--",
+   "about": "A secret Cave with a few harvestables and a couple of Armed Orcs.",
    "notes": [],
    "pic": null,
    "photo": "Isle of the Forgotten.png",
@@ -34947,7 +35032,7 @@
    "name": "Temple of Dryx",
    "land": "Irilion",
    "full": "Temple of Dryx",
-   "about": "The Temple of Dryx in the Southwest part of the Isle of the Forgotten holds many secrets. <!--",
+   "about": "The Temple of Dryx in the Southwest part of the Isle of the Forgotten holds many secrets.",
    "notes": [],
    "pic": null,
    "photo": "Isle of the Forgotten.png",
@@ -35206,7 +35291,7 @@
    "name": "Sulfur Cave",
    "land": "Irilion",
    "full": "Sulfur Cave",
-   "about": "Also called Fire Essence Cave, you can find here all that is needed to create those essences, Sulfur, Red Roses, Red Snapdragons and different types of Food. <!--",
+   "about": "Also called Fire Essence Cave, you can find here all that is needed to create those essences, Sulfur, Red Roses, Red Snapdragons and different types of Food.",
    "notes": [],
    "pic": null,
    "photo": "Melinis.png",
@@ -35299,7 +35384,7 @@
    "name": "Lava Cave",
    "land": "Irilion",
    "full": "Lave Cave",
-   "about": "This empty cave is the only way to access the Turquoise Cave, the entrance area is safe but the other half of the cave deal high heat damage, you will need gear with a total of +3 heat protection to be safe. <!--",
+   "about": "This empty cave is the only way to access the Turquoise Cave, the entrance area is safe but the other half of the cave deal high heat damage, you will need gear with a total of +3 heat protection to be safe.",
    "notes": [],
    "pic": null,
    "photo": "Melinis.png",
@@ -35341,7 +35426,7 @@
    "name": "Turquoise Cave",
    "land": "Irilion",
    "full": "Turquoise Cave",
-   "about": "After surviving the high heat damage of the Fire Cave you are teleported to the Turquoise Cave, this cave is full of blue colored ores and crystals. <!--",
+   "about": "After surviving the high heat damage of the Fire Cave you are teleported to the Turquoise Cave, this cave is full of blue colored ores and crystals.",
    "notes": [],
    "pic": null,
    "photo": "Melinis.png",
@@ -35417,7 +35502,7 @@
    "name": "Iron Cave",
    "land": "Irilion",
    "full": "Iron Cave",
-   "about": "This cave is also called Steel Cave, its a decent place to create Iron and Steel Bars, with Coal and Iron Ore close by. <!--",
+   "about": "This cave is also called Steel Cave, its a decent place to create Iron and Steel Bars, with Coal and Iron Ore close by.",
    "notes": [],
    "pic": null,
    "photo": "Melinis.png",
@@ -35487,7 +35572,7 @@
    "name": "Melinis-Thelinor Cave",
    "land": "Irilion",
    "full": "Melinis-Thelinor Cave",
-   "about": "This cave connects Melinis to the safe and no PK part of Thelinor, the City. <!--",
+   "about": "This cave connects Melinis to the safe and no PK part of Thelinor, the City.",
    "notes": [],
    "pic": null,
    "photo": "Melinis.png",
@@ -35534,7 +35619,7 @@
    "name": "Melinis Ogre Cave",
    "land": "Irilion",
    "full": "Melinis Ogre Cave",
-   "about": "This secret cave is the home of a family of Ogres. <!--",
+   "about": "This secret cave is the home of a family of Ogres.",
    "notes": [],
    "pic": null,
    "photo": "Melinis.png",
@@ -35576,7 +35661,7 @@
    "name": "Melinis Mountain Chimeran Cave",
    "land": "Irilion",
    "full": "Melinis Mountain Chimeran Cave",
-   "about": "This secret cave with a lonely Mountain Chimeran. <!--",
+   "about": "This secret cave with a lonely Mountain Chimeran.",
    "notes": [],
    "pic": null,
    "photo": "Melinis.png",
@@ -35614,7 +35699,7 @@
    "name": "Volcano Path",
    "land": "Irilion",
    "full": "Volcano Path",
-   "about": "The path to the center of the Volcano is guarded by Legionnaire Orcs. <!--",
+   "about": "The path to the center of the Volcano is guarded by Legionnaire Orcs.",
    "notes": [],
    "pic": null,
    "photo": "North Redmoon.png",
@@ -35661,7 +35746,7 @@
    "name": "Volcano",
    "land": "Irilion",
    "full": "Volcano",
-   "about": "The home of the Red Dragon. <!--",
+   "about": "The home of the Red Dragon.",
    "notes": [],
    "pic": null,
    "photo": "North Redmoon.png",
@@ -35756,7 +35841,7 @@
    "name": "Cinnabar Cave",
    "land": "Irilion",
    "full": "Cinnabar Cave",
-   "about": "Just a secret cave in Palon Vertas with Cinnabar. <!--",
+   "about": "Just a secret cave in Palon Vertas with Cinnabar.",
    "notes": [],
    "pic": null,
    "photo": "Palon Vertas.png",
@@ -35784,7 +35869,7 @@
    "name": "Northern Cave",
    "land": "Irilion",
    "full": "Northern Cave",
-   "about": "Taurgis's Smithery contains three ogres that some people like to have fun with, Haidir refers to this area as Blacksmith Cave. <!--",
+   "about": "Taurgis's Smithery contains three ogres that some people like to have fun with, Haidir refers to this area as Blacksmith Cave.",
    "notes": [],
    "pic": null,
    "photo": "Palon Vertas.png",
@@ -36345,7 +36430,7 @@
    "name": "Emerald Cave",
    "land": "Irilion",
    "full": "Emerald Cave",
-   "about": "This small hidden cave used to be the home of a Ogre and a Cyclops but with the arrival of a couple ofForest Chimerans they left this place in a hurry. <!--",
+   "about": "This small hidden cave used to be the home of a Ogre and a Cyclops but with the arrival of a couple ofForest Chimerans they left this place in a hurry.",
    "notes": [],
    "pic": null,
    "photo": "Palon Vertas.png",
@@ -36407,7 +36492,7 @@
    "name": "Graveyard Cave",
    "land": "Irilion",
    "full": "Graveyard Cave",
-   "about": "A cave full of graves and some suspicious statues in the center. <!--",
+   "about": "A cave full of graves and some suspicious statues in the center.",
    "notes": [],
    "pic": null,
    "photo": "Palon Vertas.png",
@@ -36466,7 +36551,7 @@
    "name": "Merciful Tears",
    "land": "Irilion",
    "full": "Cave of Merciful Tears",
-   "about": "Cave of Merciful Tears. If you still have other plans in life, don't enter. Small print reads: \"This sign sponsored by the Rat & The Snake-Eye\" <!--",
+   "about": "Cave of Merciful Tears. If you still have other plans in life, don't enter. Small print reads: \"This sign sponsored by the Rat & The Snake-Eye\"",
    "notes": [],
    "pic": null,
    "photo": "Sedicolis.png",
@@ -36743,7 +36828,7 @@
    "name": "Healer's Mists",
    "land": "Irilion",
    "full": "Healer's Mists",
-   "about": "<!--",
+   "about": "",
    "notes": [],
    "pic": null,
    "photo": "South Redmoon.png",
@@ -36778,7 +36863,7 @@
    "name": "Mount of Sorrow",
    "land": "Irilion",
    "full": "Mount of Sorrow",
-   "about": "Mount of Sorrow is the freezing peak of Draia's highest accessible mountain, its located in South Redmoon and can only be accessed from the South Redmoon Mines. <!--",
+   "about": "Mount of Sorrow is the freezing peak of Draia's highest accessible mountain, its located in South Redmoon and can only be accessed from the South Redmoon Mines.",
    "notes": [],
    "pic": "map_mount_of_sorrow_0512px.png",
    "photo": "South Redmoon.png",
@@ -36868,7 +36953,7 @@
    "name": "Red Dragon Path",
    "land": "Irilion",
    "full": "Red Dragon Path",
-   "about": "A path from the freezing peak of Draia's to the lair of the second Red Dragon. The path is full of Riddles <!--",
+   "about": "A path from the freezing peak of Draia's to the lair of the second Red Dragon. The path is full of Riddles",
    "notes": [],
    "pic": null,
    "photo": "South Redmoon.png",
@@ -37029,7 +37114,7 @@
    "name": "Thelinor Caves",
    "land": "Irilion",
    "full": "Thelinor Caves",
-   "about": "There is no connection between the Thelinor Caves. All the caves are PK , and only the Wolfram Cave can be accessed from a safe, No PK area. <!--",
+   "about": "There is no connection between the Thelinor Caves. All the caves are PK , and only the Wolfram Cave can be accessed from a safe, No PK area.",
    "notes": [],
    "pic": "map_thelinor_caves_0512px.png",
    "photo": "Thelinor.png",
@@ -37128,7 +37213,7 @@
    "name": "Special Cave",
    "land": "Irilion",
    "full": "Our Special Cave",
-   "about": "This cavern connects Deepstone Caverns, Trassian, Saret's Cave and the Iscalrith storage cavern. <!--",
+   "about": "This cavern connects Deepstone Caverns, Trassian, Saret's Cave and the Iscalrith storage cavern.",
    "notes": [],
    "pic": null,
    "photo": "Trassian.png",
@@ -37216,7 +37301,7 @@
    "name": "Deepstone Caverns",
    "land": "Irilion",
    "full": "Deepstone Caverns",
-   "about": "This cavern is the home of the yeti and has a lot of harvestable minerals, ores and amber on it. It exits into the Special Cave from which Iscalrith Storage Cave can be accessed. <!--",
+   "about": "This cavern is the home of the yeti and has a lot of harvestable minerals, ores and amber on it. It exits into the Special Cave from which Iscalrith Storage Cave can be accessed.",
    "notes": [],
    "pic": null,
    "photo": "Trassian.png",
@@ -37409,7 +37494,7 @@
    "name": "Saret's Cave",
    "land": "Irilion",
    "full": "Saret's Cave",
-   "about": "This beautiful cavern is the home of the Frost Trolls and has some harvestable minerals and ores on it. Getting around is a bit convoluted, so Teleport to Range Spell can save you significant time. <!--",
+   "about": "This beautiful cavern is the home of the Frost Trolls and has some harvestable minerals and ores on it. Getting around is a bit convoluted, so Teleport to Range Spell can save you significant time.",
    "notes": [],
    "pic": null,
    "photo": "Trassian.png",
@@ -37563,7 +37648,7 @@
    "name": "Dra Syn Manufacturing School",
    "land": "Irilion",
    "full": "Dra Syn Manufacturing School",
-   "about": "Dra Syn Manufacturing School is the home of a couple of Breakers. <!--",
+   "about": "Dra Syn Manufacturing School is the home of a couple of Breakers.",
    "notes": [],
    "pic": null,
    "photo": "Trassian.png",
@@ -37605,7 +37690,7 @@
    "name": "Knights Hall",
    "land": "Irilion",
    "full": "Knights Hall",
-   "about": "Knights Hall is a small Cave in the City of Dra Syn in Trassian and is the home of a few Legionnaire Trolls. <!--",
+   "about": "Knights Hall is a small Cave in the City of Dra Syn in Trassian and is the home of a few Legionnaire Trolls.",
    "notes": [],
    "pic": null,
    "photo": "Trassian.png",
@@ -37641,7 +37726,7 @@
    "name": "Dra Syn Passage",
    "land": "Irilion",
    "full": "Dra Syn Passage",
-   "about": "This underground passage connects two different levels of the city of Dra Syn, but is guarded by a couple of Arctic Chimeran. <!--",
+   "about": "This underground passage connects two different levels of the city of Dra Syn, but is guarded by a couple of Arctic Chimeran.",
    "notes": [],
    "pic": null,
    "photo": "Trassian.png",
@@ -37682,7 +37767,7 @@
    "name": "Trassian PK Cave",
    "land": "Irilion",
    "full": "Trassian PK Cave",
-   "about": "Deep in Dra Syn, a PK cave with some harvestable minerals. <!--",
+   "about": "Deep in Dra Syn, a PK cave with some harvestable minerals.",
    "notes": [],
    "pic": null,
    "photo": "Trassian.png",
@@ -37757,7 +37842,7 @@
    "name": "Temple of Suffering",
    "land": "Irilion",
    "full": "Temple of Suffering",
-   "about": "<!--",
+   "about": "",
    "notes": [],
    "pic": null,
    "photo": "Willowvine Forest.png",
@@ -37799,7 +37884,7 @@
    "name": "Willowvine Forest Cave",
    "land": "Irilion",
    "full": "Willowvine Forest Cave",
-   "about": "This cave connects Willowvine Forest to Kusamura Jungle, and have some ores that can be harvested. <!--",
+   "about": "This cave connects Willowvine Forest to Kusamura Jungle, and have some ores that can be harvested.",
    "notes": [],
    "pic": null,
    "photo": "Willowvine Forest.png",
@@ -37874,6 +37959,18 @@
     {
      "name": "Fast Regeneration",
      "page": "Fast Regeneration Perk",
+     "at": [
+      {
+       "x": 284,
+       "y": 299,
+       "pick": false
+      }
+     ],
+     "what": "Area"
+    },
+    {
+     "name": "Fast Reading",
+     "page": "Skill_Schools",
      "at": [
       {
        "x": 284,
@@ -38043,7 +38140,7 @@
    "name": "North Zirakgunda",
    "land": "Irilion",
    "full": "North Zirakgunda",
-   "about": "North Zirakgunda is an underground map of Zirakinbar. It is a subterranean city of the dwarves, full of resources for making iron and steel bars and matter essences. The dwarves have lived here since the creatures took over the surface, taking advantage of the surface where possible. Mining carts allow for faster movement among the sales points and harvestables. <!--",
+   "about": "North Zirakgunda is an underground map of Zirakinbar. It is a subterranean city of the dwarves, full of resources for making iron and steel bars and matter essences. The dwarves have lived here since the creatures took over the surface, taking advantage of the surface where possible. Mining carts allow for faster movement among the sales points and harvestables.",
    "notes": [],
    "pic": null,
    "photo": "Zirakinbar.png",
@@ -38416,7 +38513,7 @@
    "name": "Garden Cave",
    "land": "Irilion",
    "full": "Garden Cave",
-   "about": "Living underground, the room was used in testing to bring parts of the surface down to Zirakgunda. <!--",
+   "about": "Living underground, the room was used in testing to bring parts of the surface down to Zirakgunda.",
    "notes": [],
    "pic": null,
    "photo": "Zirakinbar.png",
@@ -38491,7 +38588,7 @@
    "name": "South Zirakgunda",
    "land": "Irilion",
    "full": "South Zirakgunda",
-   "about": "South Zirakgunda is an underground map of Zirakinbar. It is part of a subterranean city of the dwarves. Cleaner than North Zirakgunda, dwarves of higher status have homes here. <!--",
+   "about": "South Zirakgunda is an underground map of Zirakinbar. It is part of a subterranean city of the dwarves. Cleaner than North Zirakgunda, dwarves of higher status have homes here.",
    "notes": [],
    "pic": null,
    "photo": "Zirakinbar.png",
