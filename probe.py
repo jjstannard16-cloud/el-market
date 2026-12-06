@@ -112,14 +112,15 @@ def page_text(title):
     return None
 
 
-# ---- are there map drawings the pages do not name? -----------------
-# 67 of the 170 maps carry a [[File:map_..._0512px.png]] on their page
-# and 103 carry nothing, Palon Vertas and Aeth Aelfan among them. The
-# creature pictures taught this lesson once already: the page is not
-# the index. So ask the wiki for every file whose name begins "Map".
-#
-# 500 at a time timed the wiki out, so it is asked in smaller pages
-# and each one is retried before giving up.
+# ---- are there map drawings under some other name? ----------------
+# 66 files on the wiki begin with "Map" and we already use 63 of them,
+# so there is no stash hiding behind that prefix. But the creature
+# pictures were named four different ways - Creature Yeti.png,
+# Badaran.png, Legionnaire_Troll.PNG - and the fix there was to read
+# the whole file list and match on the name. Same question here: of
+# the 103 maps with no drawing, does the wiki hold a picture of any of
+# them under a name that does not start with "Map"?
+import json
 import time
 
 
@@ -133,19 +134,35 @@ def patient(**params):
     raise SystemExit("the wiki would not answer")
 
 
-seen, cont = [], None
+every, cont = [], None
 while True:
-    args = dict(action="query", list="allimages", aiprefix="Map",
-                ailimit=100, aiprop="size")
+    args = dict(action="query", list="allimages", ailimit=100, aiprop="size")
     if cont:
         args["aicontinue"] = cont
     body = patient(**args)
-    seen += body.get("query", {}).get("allimages", [])
+    every += body.get("query", {}).get("allimages", [])
     cont = (body.get("continue") or {}).get("aicontinue")
     if not cont:
         break
-    time.sleep(0.4)
+    time.sleep(0.3)
+print(f"TOTAL {len(every)} files on the wiki")
 
-print(f"TOTAL {len(seen)} files on the wiki whose name starts with Map")
-for f in sorted(seen, key=lambda f: f["name"]):
-    print(f"   FILE {f['name']}")
+squash = lambda s: "".join(c for c in s.lower() if c.isalnum())
+by_squash = {}
+for f in every:
+    stem = f["name"].rsplit(".", 1)[0]
+    by_squash.setdefault(squash(stem), []).append(f["name"])
+
+with open("maps.json", encoding="utf-8") as fh:
+    maps = json.load(fh)["maps"]
+want = [m["name"] for m in maps if not m.get("pic")]
+print(f"CHECKING {len(want)} maps that name no drawing")
+hits = 0
+for name in sorted(want):
+    key = squash(name)
+    found = [n for k, v in by_squash.items() if key in k or k in key
+             for n in v]
+    if found:
+        hits += 1
+        print(f"   HIT {name}  ->  {', '.join(sorted(found)[:5])}")
+print(f"FOUND a picture for {hits} of the {len(want)}")
