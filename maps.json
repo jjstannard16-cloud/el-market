@@ -2548,10 +2548,6 @@
      "what": "and sometimes Potion of Defense."
     },
     {
-     "name": "Teleport Orbs",
-     "page": "forum:684"
-    },
-    {
      "name": "Abandoned Temple",
      "page": "Abandoned Temple",
      "at": [
@@ -23606,7 +23602,7 @@
        "pick": false
       }
      ],
-     "what": "Magic shop that sells Port Anitora rings ONLY - [http://www.eternal-lands.com/forum/index.php?showtopic=60681 Update May 7 2017]"
+     "what": "Magic shop that sells Port Anitora rings ONLY - Update May 7 2017"
     }
    ],
    "harvest": [
@@ -23833,10 +23829,6 @@
      "page": "Yellow Rose"
     },
     {
-     "name": "Buried Store",
-     "page": "forum:698"
-    },
-    {
      "name": "Fruits",
      "page": "Fruits"
     },
@@ -23846,20 +23838,12 @@
      "what": "In fireplace"
     },
     {
-     "name": "Diamond Tree",
-     "page": "forum:624"
-    },
-    {
      "name": "Diamond",
      "page": "Diamond"
     },
     {
      "name": "Fruits",
      "page": "Fruits"
-    },
-    {
-     "name": "Four Colors Room",
-     "page": "forum:765"
     },
     {
      "name": "Blue Star Flower",
@@ -23873,10 +23857,6 @@
      "name": "Red Snapdragons",
      "page": "Red Snapdragons",
      "what": "x2"
-    },
-    {
-     "name": "Heaven or Hell Room",
-     "page": "forum:765"
     },
     {
      "name": "Poppies",
@@ -23900,10 +23880,6 @@
     {
      "name": "Wolf",
      "page": "Wolf"
-    },
-    {
-     "name": "Large Spider Cave",
-     "page": "forum:623"
     },
     {
      "name": "Large Spider",
@@ -28898,10 +28874,6 @@
      "what": "in Dra-Syn Cave"
     },
     {
-     "name": "Cave of the Roses",
-     "page": "forum:793"
-    },
-    {
      "name": "Black Rose",
      "page": "Black Rose"
     },
@@ -28912,10 +28884,6 @@
     {
      "name": "Yellow Rose",
      "page": "Yellow Rose"
-    },
-    {
-     "name": "Emerald Cave",
-     "page": "forum:794"
     },
     {
      "name": "Emerald",
@@ -32833,7 +32801,7 @@
    "name": "Emerald Valley Caves",
    "land": "Irilion",
    "full": "Emerald Valley Caves",
-   "about": "This is a secret map, information on how to enter can be found on the [[https://smf.el-wiki.net/index.php?topic=288 forum](link does not work). Click the Tavern cellar door to enter the cellar, then in the back of the cellar room you will see a stack of barrels, click use on the upper left one or the first one in the row to enter the cave.",
+   "about": "This is a secret map, information on how to enter can be found on the forum (link does not work). Click the Tavern cellar door to enter the cellar, then in the back of the cellar room you will see a stack of barrels, click use on the upper left one or the first one in the row to enter the cave.",
    "notes": [],
    "pic": "map_emerald_valley_caves_0512px.png",
    "photo": "Emerald Valley Trade Route.png",
@@ -35039,10 +35007,6 @@
    "npcs": [],
    "harvest": [
     {
-     "name": "Harvesting Room",
-     "page": "forum:766"
-    },
-    {
      "name": "Dvarium",
      "page": "Dvarium"
     },
@@ -35071,10 +35035,6 @@
        "pick": false
       }
      ]
-    },
-    {
-     "name": "Island of Fruit",
-     "page": "forum:767"
     },
     {
      "name": "Fruits",
