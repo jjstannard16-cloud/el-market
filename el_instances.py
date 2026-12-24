@@ -73,6 +73,20 @@ NICK = re.compile(r"''(.+?)''")
 # A bare count standing in front of an "or": "25 or 30 Meltean".
 JUST_A_NUMBER = re.compile(r"^\d+$")
 COUNT = re.compile(r"^\s*(\d+(?:\s*-\s*\d+)?)\s+(.+?)\s*$")
+# Each section opens with a photograph of the place, credited to
+# Burned Maps. Four files for six instances: the second swamp is the
+# swamp map with harder waves, and the second mountain the mountain.
+PIC = re.compile(r"\[\[File:\s*([^\]|]+?\.(?:jpe?g|png))", re.I)
+# The sections that say what actually happens in one, rather than what
+# is behind the door. Every bullet under them is worth keeping: how a
+# group gets in, what a death costs, when the thing ends.
+HOW = {"entering the instance": "entering",
+       "inside the instance": "inside",
+       "leaving the instance": "leaving",
+       "notes": "notes"}
+# The wait can be cut by handing Ilie a scale. Written as a sub-bullet
+# under Leaving, one line per offering.
+OFFER = re.compile(r"^\s*(\d+)\s+(.+?)\s*-\s*(\d+)\s*hours?\s*$", re.I)
 
 
 def page_text(s, title):
@@ -138,8 +152,11 @@ def read_instance(title, body):
         "adPlus": bool(m.group("plus")),
         "wait": int(m.group("wait")) if m.group("wait") else None,
         "nick": None, "short": None, "minutes": None, "people": None,
-        "notes": [], "waves": [],
+        "notes": [], "waves": [], "pic": None, "guide": None,
     }
+    shot = PIC.search(body)
+    if shot:
+        one["pic"] = shot.group(1).strip()
 
     lines = body.splitlines()
     in_waves = False
@@ -169,7 +186,12 @@ def read_instance(title, body):
             if got:
                 one["minutes"] = int(got.group(1))
         elif low.startswith("guide"):
-            pass
+            # "Guide: Beating the noob instance" - a wiki page worth
+            # pointing at. Some are dead forum links the wiki has
+            # already commented out, and those clean to nothing.
+            said = text.split(":", 1)[-1].strip(" .")
+            if said and not said.lower().startswith("http"):
+                one["guide"] = said
         else:
             people = re.search(r"requires\s+(\d+)\s+(?:people|players)", low)
             if people:
@@ -184,6 +206,44 @@ def read_instance(title, body):
             if len(text) > 8 and not said:
                 one["notes"].append(text)
     return one if one["waves"] else None
+
+
+def read_how(text):
+    """
+    What happens in an instance, as opposed to what is in one.
+
+    The waves were the easy half. The page's General information
+    sections carry the part a player actually needs the first time:
+    that you get in by standing near Ilie in the Morcraven Marsh
+    Battle Hall with everyone on the same channel above 1000; that
+    dying without a Rostogol Stone puts you out for good; that the
+    whole thing ends if fewer than three of you are left; and that the
+    wait can be cut by handing Ilie a dragon scale.
+    """
+    how = {"entering": [], "inside": [], "leaving": [], "notes": [],
+           "offers": []}
+    for title, body in sections(text):
+        key = HOW.get(title.strip().lower())
+        if not key:
+            continue
+        for line in body.splitlines():
+            bare = line.strip()
+            if not bare.startswith("*"):
+                continue
+            said = clean_cell(bare.lstrip("* ")).strip()
+            if len(said) < 8:
+                continue
+            # A sub-bullet under Leaving is one of Ilie's offerings.
+            if bare.startswith("**"):
+                deal = OFFER.match(said)
+                if deal:
+                    how["offers"].append({
+                        "count": int(deal.group(1)),
+                        "item": deal.group(2).strip(" .,"),
+                        "hours": int(deal.group(3))})
+                continue
+            how[key].append(said)
+    return how
 
 
 def main():
@@ -223,10 +283,12 @@ def main():
                 elif known:
                     unknown.append(f"{one['name']}: {opt['creature']}")
 
-    json.dump({"_comment": "What is in each instance, from the EL wiki's "
-                           "Instances page, by el_instances.py. In the "
-                           "page's own order, which is by level.",
-               "instances": found},
+    how = read_how(text)
+    json.dump({"_comment": "What is in each instance, and what happens in "
+                           "one, from the EL wiki's Instances page, by "
+                           "el_instances.py. In the page's own order, "
+                           "which is by level.",
+               "how": how, "instances": found},
               open(a.out, "w", encoding="utf-8"), indent=1)
 
     print(f"{len(found)} instances from the {PAGE} page")
@@ -243,6 +305,11 @@ def main():
                 shown = " or ".join(f"{o['count'] or '?'} {o['creature']}"
                                     for o in wave)
                 print(f"      wave {i}: {shown}")
+    shots = sorted({one["pic"] for one in found if one["pic"]})
+    print(f"   {len(shots)} photographs for the {len(found)}: "
+          + ", ".join(shots))
+    print(f"   how it works: " + ", ".join(
+        f"{len(v)} on {k}" for k, v in how.items() if v))
     if unknown:
         print(f"\nnot in creatures.json: {', '.join(unknown)}")
 

@@ -69,6 +69,12 @@ jobs:
         run: python el_instances.py
         continue-on-error: true
 
+      # Each instance section opens with a photograph of the place.
+      # Runs after the instances, which is what names the files.
+      - name: Mirror the instance photographs
+        run: python el_instance_images.py
+        continue-on-error: true
+
       # Any item we have never seen before needs its icon copying over,
       # so the page never asks bots.el-services.net for one.
       - name: Fetch any new item artwork
@@ -107,6 +113,7 @@ jobs:
           # idempotent, so redoing is always safe and always correct.
           for attempt in 1 2 3 4 5; do
             git add el_bots.db gods.json creatures.json instances.json \
+                    instance_images.json \
                     dailies.json maps.json map_images.json \
                     item_aliases.json \
                     creature_images.json badges.json npc_images.json \
@@ -128,6 +135,7 @@ jobs:
             python el_gods.py || true
             python el_creatures.py || true
             python el_instances.py || true
+            python el_instance_images.py || true
             python el_dailies.py || true
             python el_aliases.py || true
             python el_maps.py || true
