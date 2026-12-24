@@ -1,0 +1,25 @@
+{
+ "_comment": "Instance photographs mirrored from the EL wiki by el_instance_images.py. Keyed by the wiki's file name, because two instances share the swamp picture and two the mountain.",
+ "shots": {
+  "Dungeon Instance.jpg": {
+   "file": "dungeon-instance.jpg",
+   "thumb": "dungeon-instance-sm.jpg",
+   "v": 1
+  },
+  "Ice Instance.jpg": {
+   "file": "ice-instance.jpg",
+   "thumb": "ice-instance-sm.jpg",
+   "v": 1
+  },
+  "Mountain Instance.jpg": {
+   "file": "mountain-instance.jpg",
+   "thumb": "mountain-instance-sm.jpg",
+   "v": 1
+  },
+  "Swamp Instance.jpg": {
+   "file": "swamp-instance.jpg",
+   "thumb": "swamp-instance-sm.jpg",
+   "v": 1
+  }
+ }
+}
