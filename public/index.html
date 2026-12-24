@@ -858,6 +858,11 @@
   <symbol id="i-maps" viewBox="0 0 24 24">
     <path d="M9 4.5L3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8z"/>
     <path d="M9 4.5v12.7M15 6.8v12.7"/></symbol>
+  <!-- A door. An instance is six to eight people behind one, which is
+       the whole shape of the thing. -->
+  <symbol id="i-instances" viewBox="0 0 24 24">
+    <path d="M6 3.2h12v17.6H6z"/>
+    <path d="M14.4 12.4v1.2"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24">
     <path d="M20 14.6A8.6 8.6 0 019.4 4 8.6 8.6 0 1020 14.6z"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24">
@@ -926,6 +931,7 @@
     <button data-tab="market"><svg class="ic"><use href="#i-market"/></svg>Market</button>
     <button data-tab="craft"><svg class="ic"><use href="#i-craft"/></svg>Craft</button>
     <button data-tab="fight"><svg class="ic"><use href="#i-fight"/></svg>Fight</button>
+    <button data-tab="instances"><svg class="ic"><use href="#i-instances"/></svg>Instances</button>
     <button data-tab="maps"><svg class="ic"><use href="#i-maps"/></svg>Maps</button>
     <button data-tab="players"><svg class="ic"><use href="#i-players"/></svg>Players</button>
     <button data-tab="quests"><svg class="ic"><use href="#i-quests"/></svg>Quests</button>
@@ -1276,6 +1282,9 @@ const SECTIONS = [
   { id: "craft", name: "Craft",
     what: "What a craft costs at today's prices, and what a level costs",
     n: () => `${DATA.meta.recipeCount} recipes` },
+  { id: "instances", name: "Instances",
+    what: "What is behind each door, what a clear pays, and how to get in",
+    n: () => `${(DATA.instances || []).length} instances` },
   { id: "maps", name: "Maps",
     what: "Every map: what harvests there, what hunts there, who stands where",
     n: () => `${(DATA.maps || []).length} maps` },
@@ -1526,8 +1535,9 @@ function renderHome(view, count) {
 /* navigation ----------------------------------------------------------
    The address bar carries where you are, so a page can be pasted into
    game chat: #craft, #players/stann, #bots/Keruma.                     */
-const TABS = ["home", "market", "craft", "fight", "maps", "players",
-              "quests", "events", "guilds", "online", "days", "bots"];
+const TABS = ["home", "market", "craft", "fight", "instances", "maps",
+              "players", "quests", "events", "guilds", "online", "days",
+              "bots"];
 
 function go(tab, sub) {
   const want = "#" + tab + (sub ? "/" + encodeURIComponent(sub) : "");
@@ -1767,6 +1777,7 @@ function render() {
   if (tab === "maps")   return renderMaps(view, count, q);
   if (tab === "fight" && focusBeast) return renderOneBeast(view, count);
   if (tab === "fight")  return renderFight(view, count, q);
+  if (tab === "instances") return renderInstances(view, count, q);
   if (tab === "market" && focusItem)
     return renderOneItem(view, count, focusItem);
   if (tab === "craft")  return renderCraft(view, count, q);
@@ -2191,18 +2202,18 @@ function beastMatches(c, q) {
    why people ask what is in one rather than what a Blue Dragon is worth
    on its own. The wiki names which instances each creature appears in,
    so the question is answerable by turning that round. */
+// The instances have their own tab. This row filters creatures by
+// what kind of thing they are, and "Instance" here still means a
+// creature you only meet inside one.
 function fightPicker() {
   const all = DATA.creatures || [];
-  const nInst = (DATA.instances || []).length;
   return `<div class="pills">
     <button class="pill${fkind ? "" : " on"}" data-fkind="">Everything</button>
     ${Object.entries(KINDS).map(([k, label]) => {
       const n = all.filter(c => (c.kinds || []).includes(k)).length;
       return n ? `<button class="pill${fkind === k ? " on" : ""}"
         data-fkind="${k}">${esc(label)}</button>` : "";
-    }).join("")}
-    ${nInst ? `<button class="pill${fkind === "_inst" ? " on" : ""}"
-      data-fkind="_inst">By instance</button>` : ""}</div>`;
+    }).join("")}</div>`;
 }
 
 function wireFightPicker(view) {
@@ -2294,14 +2305,12 @@ function renderInstances(view, count, q) {
   const all = (DATA.instances || []).filter(i => instanceMatches(i, q));
   count.textContent = `${all.length} instance${all.length === 1 ? "" : "s"}`;
   if (!all.length) {
-    view.innerHTML = fightPicker() +
-      `<div class="empty">${(DATA.instances || []).length
-        ? "Nothing matches that."
-        : "No instance data yet."}</div>`;
-    wireFightPicker(view);
+    view.innerHTML = `<div class="empty">${(DATA.instances || []).length
+      ? "Nothing matches that."
+      : "No instance data yet."}</div>`;
     return;
   }
-  view.innerHTML = fightPicker() + instanceHow() + `
+  view.innerHTML = instanceHow() + `
     <div class="grouphint">Five waves behind every door, in the order
       the game sends them, easiest instance first. A wave written with
       "or" is a choice the game makes when the instance starts, so a
@@ -2365,7 +2374,6 @@ function renderInstances(view, count, q) {
             worthText(countTop(o.count) * (o.worth || 0), o.more)}</td>
         </tr>`).join("")).join("")}</tbody></table></div>`;
     }).join("")}`;
-  wireFightPicker(view);
 }
 
 /* A creature that fights in an instance and in an invasion has a drop
@@ -2679,7 +2687,7 @@ function renderOneMap(view, count) {
 }
 
 function renderFight(view, count, q) {
-  if (fkind === "_inst") return renderInstances(view, count, q);
+
   const all = DATA.creatures || [];
   if (!all.length) {
     count.textContent = "";
