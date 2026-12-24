@@ -136,6 +136,8 @@ BADGES_FILE = "badges.json"
 NPC_IMG_FILE = "npc_images.json"
 NPC_IMG_BASE = "img/n/"   # our own copies; see el_npc_images.py
 MAP_IMG_BASE = "img/m/"   # our own copies; see el_map_images.py
+INSTANCE_IMAGES_FILE = "instance_images.json"
+INSTANCE_IMG_BASE = "img/i/"   # our own copies; see el_instance_images.py
 BADGE_BASE = "img/a/"   # our own copies; see el_badges.py
 # The wiki and the game do not spell every achievement the same way.
 BADGE_ALIAS = {"mothernaturehatesme": "naturehatesme",
@@ -807,10 +809,12 @@ def load(db_path):
     # turns up in, but not how many spawn, nor who may go in, and the
     # order they implied was wrong - the Second Swamp is for 100-120 and
     # the Second Mountain for 120-140, not the other way about.
-    instances = []
+    instances, instance_how = [], {}
     if os.path.exists(INSTANCES_FILE):
         with open(INSTANCES_FILE, encoding="utf-8") as f:
-            instances = json.load(f).get("instances", [])
+            held = json.load(f)
+        instances = held.get("instances", [])
+        instance_how = held.get("how", {})
         by_name = {c["name"]: c for c in creatures}
         creatures_in = 0
         for one in instances:
@@ -830,9 +834,22 @@ def load(db_path):
                     opt["def"] = c.get("defense")
                     if c.get("imgThumb"):
                         opt["img"] = c["imgThumb"]
+        # The photograph of the place. Keyed by file rather than by
+        # instance because two of the six run on the swamp map and two
+        # on the mountain, so four pictures cover all six.
+        if os.path.exists(INSTANCE_IMAGES_FILE):
+            with open(INSTANCE_IMAGES_FILE, encoding="utf-8") as f:
+                shots = json.load(f).get("shots", {})
+            for one in instances:
+                shot = shots.get(one.get("pic") or "")
+                if shot:
+                    one["img"] = shot["file"]
+                    one["thumb"] = shot["thumb"]
+
         waves = sum(len(one.get("waves", [])) for one in instances)
         print(f"  {len(instances)} instances, {waves} waves, "
-              f"{creatures_in} creature slots priced")
+              f"{creatures_in} creature slots priced, "
+              f"{sum(1 for i in instances if i.get('img'))} with a photograph")
 
     # The maps. Every page lists what harvests there, what hunts there,
     # who stands where and which maps it leads to; this joins that to
@@ -1458,6 +1475,7 @@ def load(db_path):
         "online": online,
         "creatures": creatures,
         "instances": instances,
+        "instanceHow": instance_how,
         "maps": maps,
         "aliases": aliases,
         "npcPics": npc_pics,
@@ -1487,6 +1505,7 @@ def load(db_path):
             "mapOrder": [m for maps in CONTINENTS.values() for m in maps],
             "npcBase": NPC_IMG_BASE,
             "mapBase": MAP_IMG_BASE,
+            "instBase": INSTANCE_IMG_BASE,
             "unknownMaps": sorted(unknown_maps),
             "recipeCount": len(recipes),
             "playerCount": sum(1 for p in players if not p["private"]),
@@ -1858,6 +1877,31 @@ HTML = r"""<!doctype html>
                padding: 4px 0; text-decoration: none; color: var(--ink);
                font-size: var(--t-sm); border-bottom: 1px solid var(--line); }
   .insideone:hover { color: var(--brass); }
+  /* An instance's photograph sits beside what it is worth, because
+     the two answer the same question - is this one worth the walk to
+     Ilie. The picture is of the place, not of a map, so it is given
+     more room than a map drawing gets. */
+  .insttop { display: flex; gap: 22px; align-items: flex-start;
+             flex-wrap: wrap; margin-bottom: 14px; }
+  .instshot { width: min(100%, 300px); border: 1px solid var(--line-2);
+              border-radius: 3px; display: block; }
+  .instside { flex: 1 1 340px; min-width: 0; }
+  /* How an instance works is fifteen rules deep. Worth having and not
+     worth reading twice, so it is folded away behind its own summary
+     rather than set above six instances that most readers came for. */
+  .howbox { margin: 0 0 20px; border: 1px solid var(--line);
+            border-radius: 3px; background: var(--panel); }
+  .howbox > summary { padding: 10px 14px; cursor: pointer;
+                      color: var(--ink); font-size: var(--t-sm); }
+  .howbox > summary:hover { color: var(--brass); }
+  .howbox[open] > summary { border-bottom: 1px solid var(--line); }
+  .howin { display: flex; flex-wrap: wrap; gap: 24px; padding: 14px; }
+  .howcol { flex: 1 1 260px; min-width: 0; }
+  .howcol h4 { margin: 0 0 7px; font-size: var(--t-sm); color: var(--brass);
+               font-weight: 600; }
+  .howcol ul { margin: 0; padding-left: 17px; font-size: 13px;
+               color: var(--muted); }
+  .howcol li { margin-bottom: 5px; }
   .maphead { display: flex; align-items: baseline; gap: 14px;
              flex-wrap: wrap; margin: 2px 0 16px; }
   .maphead h2 { font-family: var(--display); font-weight: 600;
@@ -2500,6 +2544,10 @@ const botLink = n => `<a class="lnk" data-bot="${esc(n)}">${esc(n)}</a>`;
    you that sale. "value" prices gathered materials at what bots pay,
    which is the number that says whether crafting beats selling the raw
    materials. "free" ignores that, "buy" refuses to gather at all.        */
+// Where the wiki lives, for the handful of places the site points at
+// a page it has not copied - an instance guide, say.
+const WIKI = "https://el-wiki.holy-eternalland.de/index.php?title=";
+
 let craftMode = "value";
 
 /* What a mix is worth to you, rather than to nobody in particular.
@@ -3734,6 +3782,31 @@ function instanceMatches(inst, q) {
     .join(" ").toLowerCase().includes(q);
 }
 
+/* What happens in one, as opposed to what is in one: how a group gets
+   through the door, what a death costs, and what cuts the wait. All
+   of it is the wiki's, read by el_instances.py rather than written
+   here, so a rule the game changes changes here too. Folded away
+   because it is fifteen rules long and true of all six. */
+function instanceHow() {
+  const how = DATA.instanceHow || {};
+  const cols = [["Getting in", how.entering], ["Inside", how.inside],
+                ["Leaving", how.leaving], ["Worth knowing", how.notes]]
+    .filter(([, lines]) => (lines || []).length);
+  const offers = how.offers || [];
+  if (!cols.length && !offers.length) return "";
+  return `<details class="howbox"><summary>How an instance works \u2014
+      getting a group in, what dying costs, and cutting the wait</summary>
+    <div class="howin">
+      ${cols.map(([head, lines]) => `<div class="howcol"><h4>${esc(head)}</h4>
+        <ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}
+      ${offers.length ? `<div class="howcol"><h4>Cutting the wait</h4>
+        <ul>${offers.map(o => `<li>${o.count} ${itemLink(o.item)} takes
+          <b class="brass">${o.hours} hours</b> off</li>`).join("")}${
+          (how.offerNote || []).map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+        </div>` : ""}
+    </div></details>`;
+}
+
 function renderInstances(view, count, q) {
   const all = (DATA.instances || []).filter(i => instanceMatches(i, q));
   count.textContent = `${all.length} instance${all.length === 1 ? "" : "s"}`;
@@ -3745,7 +3818,7 @@ function renderInstances(view, count, q) {
     wireFightPicker(view);
     return;
   }
-  view.innerHTML = fightPicker() + `
+  view.innerHTML = fightPicker() + instanceHow() + `
     <div class="grouphint">Five waves behind every door, in the order
       the game sends them, easiest instance first. A wave written with
       "or" is a choice the game makes when the instance starts, so a
@@ -3766,19 +3839,31 @@ function renderInstances(view, count, q) {
         <span class="count">${esc(inst.name)} map${inst.nick
           && inst.nick.toLowerCase() !== (inst.player || "").toLowerCase()
           ? `, the ${esc(inst.nick)}` : ""}</span></h2>
-      <div class="facts">${facts.map(f =>
-        `<span class="fact">${esc(f)}</span>`).join("")}</div>
-      ${(inst.notes || []).length ? `<div class="grouphint">${
-        inst.notes.map(esc).join(" ")}</div>` : ""}
-      ${money ? `<div class="grouphint">A clear carries <b
-        class="brass">${money.low === money.high ? fmt(money.high)
-          : `${fmt(money.low)}–${fmt(money.high)}`}${money.more ? "+" : ""
-          }</b> gold at most, before rare drops.${money.more
-        ? " The plus is for the creatures in here whose gold the wiki has"
-          + " never written down." : ""}${rare.length ? ` Best rare drop in
-        here: ${rare.map(d => `${itemLink(d.item)}${d.most
-          ? ` at <b class="brass">${fmt(d.most)}</b>` : ""}`)
-          .join(", ")}.` : ""}</div>` : ""}
+      <div class="insttop">
+        ${inst.thumb ? `<a href="${DATA.meta.instBase}${inst.img}"
+          target="_blank" rel="noopener"><img class="instshot" loading="lazy"
+          src="${DATA.meta.instBase}${inst.thumb}"
+          alt="The ${esc(inst.name)} instance map"></a>` : ""}
+        <div class="instside">
+          <div class="facts">${facts.map(f =>
+            `<span class="fact">${esc(f)}</span>`).join("")}</div>
+          ${(inst.notes || []).length ? `<div class="grouphint">${
+            inst.notes.map(esc).join(" ")}</div>` : ""}
+          ${inst.guide ? `<div class="grouphint">Guide on the wiki:
+            <a href="${WIKI}${encodeURIComponent(
+              inst.guide.replace(/ /g, "_"))}" target="_blank"
+              rel="noopener">${esc(inst.guide)}</a></div>` : ""}
+          ${money ? `<div class="grouphint">A clear carries <b
+            class="brass">${money.low === money.high ? fmt(money.high)
+              : `${fmt(money.low)}–${fmt(money.high)}`}${money.more ? "+" : ""
+              }</b> gold at most, before rare drops.${money.more
+            ? " The plus is for the creatures in here whose gold the wiki has"
+              + " never written down." : ""}${rare.length ? ` Best rare drop in
+            here: ${rare.map(d => `${itemLink(d.item)}${d.most
+              ? ` at <b class="brass">${fmt(d.most)}</b>` : ""}`)
+              .join(", ")}.` : ""}</div>` : ""}
+        </div>
+      </div>
       <div class="scroller"><table class="waves"><thead><tr>
         <th class="num">Wave</th><th>What comes through</th>
         <th class="num hide-sm">Health each</th>

@@ -23,9 +23,7 @@
    "Each map has an exit in the shape of a cave entrance.",
    "Dying without a Rostogol Stone will make you leave the instance.",
    "WARNING: On no-rosto days you will drop your stuff and go to the underworld if you die in an instance. However, the rosto won't disapppear.",
-   "You can only enter an instance once every 150 (ice), 160 (mountain), 180 (swamp) hours, or 96 (dungeon) hours. Type #ii to see how long it has been since you last entered an Instance.",
-   "You can reduce the waiting time for the ice, mountain, and swamp instances you have remaining by giving Ilie one of the following:",
-   "Note: multiple scales can be used to remove all of your waiting time."
+   "You can only enter an instance once every 150 (ice), 160 (mountain), 180 (swamp) hours, or 96 (dungeon) hours. Type #ii to see how long it has been since you last entered an Instance."
   ],
   "notes": [
    "Apparently the drops are good, with a 50% chance to get either a nexus or day stone. (In the Dungeon Instance). The First Mountain Instance & The Dungeon Instance are widely the most profitable. The Second Swamp Instance, Ice Instance and Second Mountain Instance profitability can vary quite dramatically with Instance Updates. The First Swamp Instance is almost always a break even or meager profit, with losses being fairly common.",
@@ -48,6 +46,9 @@
     "item": "Invasion Token",
     "hours": 200
    }
+  ],
+  "offerNote": [
+   "Note: multiple scales can be used to remove all of your waiting time."
   ]
  },
  "instances": [

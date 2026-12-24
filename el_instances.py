@@ -221,7 +221,12 @@ def read_how(text):
     wait can be cut by handing Ilie a dragon scale.
     """
     how = {"entering": [], "inside": [], "leaving": [], "notes": [],
-           "offers": []}
+           "offers": [], "offerNote": []}
+    # A bullet ending in a colon introduces the sub-bullets under it,
+    # and those become the offers below - so left where it is it reads
+    # "giving Ilie one of the following:" with nothing following. The
+    # note that closes the list goes with them too.
+    after_offer = False
     for title, body in sections(text):
         key = HOW.get(title.strip().lower())
         if not key:
@@ -241,7 +246,15 @@ def read_how(text):
                         "count": int(deal.group(1)),
                         "item": deal.group(2).strip(" .,"),
                         "hours": int(deal.group(3))})
+                    after_offer = True
                 continue
+            if said.endswith(":"):
+                continue
+            if after_offer and said.lower().startswith("note"):
+                how["offerNote"].append(said)
+                after_offer = False
+                continue
+            after_offer = False
             how[key].append(said)
     return how
 
@@ -262,6 +275,24 @@ def main():
         one = read_instance(title, body)
         if one:
             found.append(one)
+
+    # Two instances name a guide. One of them, "A Guide to the advance
+    # Instance", is a forum link the wiki disabled years ago, so the
+    # words survive the cleaning with no page behind them. Asking which
+    # titles are real pages costs one call and keeps a dead link off
+    # the site.
+    named = sorted({one["guide"] for one in found if one.get("guide")})
+    real = set()
+    if named:
+        body = api(s, action="query", titles="|".join(named), redirects=1)
+        there = {p["title"].lower() for p in
+                 body.get("query", {}).get("pages", []) if not p.get("missing")}
+        real = {n for n in named if n.lower() in there}
+        for one in found:
+            if one.get("guide") and one["guide"] not in real:
+                one["guide"] = None
+        print(f"   guides named: {len(named)}, real wiki pages: "
+              + (", ".join(sorted(real)) if real else "none"))
     if not found:
         sys.exit("No instance has any waves - the page has been rewritten")
 
