@@ -112,15 +112,11 @@ def page_text(title):
     return None
 
 
-# ---- are there map drawings under some other name? ----------------
-# 66 files on the wiki begin with "Map" and we already use 63 of them,
-# so there is no stash hiding behind that prefix. But the creature
-# pictures were named four different ways - Creature Yeti.png,
-# Badaran.png, Legionnaire_Troll.PNG - and the fix there was to read
-# the whole file list and match on the name. Same question here: of
-# the 103 maps with no drawing, does the wiki hold a picture of any of
-# them under a name that does not start with "Map"?
-import json
+# ---- everything the wiki holds about instances ---------------------
+# We read the Instances page for the waves, the a/d range, the wait and
+# the time limit. Josh wants what actually goes on in one, and a
+# picture. So: the whole page rather than the tables, whatever pages
+# sit under it, and every file whose name looks like it belongs to one.
 import time
 
 
@@ -134,35 +130,36 @@ def patient(**params):
     raise SystemExit("the wiki would not answer")
 
 
-every, cont = [], None
-while True:
-    args = dict(action="query", list="allimages", ailimit=100, aiprop="size")
-    if cont:
-        args["aicontinue"] = cont
-    body = patient(**args)
-    every += body.get("query", {}).get("allimages", [])
-    cont = (body.get("continue") or {}).get("aicontinue")
-    if not cont:
-        break
+print("#" * 72)
+print("# THE INSTANCES PAGE, WHOLE")
+text = page_text("Instances") or ""
+print(f"{len(text)} bytes")
+print(text)
+
+print("#" * 72)
+print("# PAGES THAT MIGHT BE ONE")
+for title in ["Instance", "Swamp Instance", "Mountain Instance",
+              "Ice Instance", "Dungeon Instance", "Second Swamp Instance",
+              "Second Mountain Instance", "Instance Drops", "Invance",
+              "Invances", "Category:Instances", "Instance rules"]:
+    body = page_text(title)
+    print("=" * 72)
+    print(f"{title}: {'missing' if body is None else str(len(body)) + ' bytes'}")
+    if body:
+        print(body[:2500])
+
+print("#" * 72)
+print("# WHAT LINKS TO THE INSTANCES PAGE")
+body = patient(action="query", list="backlinks", bltitle="Instances",
+               bllimit=100)
+for b in body.get("query", {}).get("backlinks", []):
+    print("   BACK", b["title"])
+
+print("#" * 72)
+print("# FILES THAT MIGHT BE A PICTURE OF ONE")
+for pre in ["Instance", "Inst", "Swamp", "Mountain", "Ice", "Dungeon"]:
+    body = patient(action="query", list="allimages", aiprefix=pre,
+                   ailimit=60, aiprop="size")
+    for f in body.get("query", {}).get("allimages", []):
+        print(f"   FILE {f['name']:54} {f.get('size', 0):>9}")
     time.sleep(0.3)
-print(f"TOTAL {len(every)} files on the wiki")
-
-squash = lambda s: "".join(c for c in s.lower() if c.isalnum())
-by_squash = {}
-for f in every:
-    stem = f["name"].rsplit(".", 1)[0]
-    by_squash.setdefault(squash(stem), []).append(f["name"])
-
-with open("maps.json", encoding="utf-8") as fh:
-    maps = json.load(fh)["maps"]
-want = [m["name"] for m in maps if not m.get("pic")]
-print(f"CHECKING {len(want)} maps that name no drawing")
-hits = 0
-for name in sorted(want):
-    key = squash(name)
-    found = [n for k, v in by_squash.items() if key in k or k in key
-             for n in v]
-    if found:
-        hits += 1
-        print(f"   HIT {name}  ->  {', '.join(sorted(found)[:5])}")
-print(f"FOUND a picture for {hits} of the {len(want)}")
