@@ -112,11 +112,16 @@ def page_text(title):
     return None
 
 
-# ---- everything the wiki holds about instances ---------------------
-# We read the Instances page for the waves, the a/d range, the wait and
-# the time limit. Josh wants what actually goes on in one, and a
-# picture. So: the whole page rather than the tables, whatever pages
-# sit under it, and every file whose name looks like it belongs to one.
+# ---- two numbers that finish the a/d question ---------------------
+# With a 24 hour cooldown on each daily, gold converts to a/d
+# experience through Darithas: buy the armour, hand it in, cut the
+# cooldown, repeat. Two things are missing before that can be costed.
+#
+#   1. What a Daily cooldown reducer actually does. One daily or all
+#      of them? The difference is about a hundredfold, because a
+#      reset of everything is a fresh sweep of 47 combat NPCs.
+#   2. The experience a level costs. Without the table there is no
+#      answer to "how many runs to 120".
 import time
 
 
@@ -130,36 +135,26 @@ def patient(**params):
     raise SystemExit("the wiki would not answer")
 
 
-print("#" * 72)
-print("# THE INSTANCES PAGE, WHOLE")
-text = page_text("Instances") or ""
-print(f"{len(text)} bytes")
-print(text)
-
-print("#" * 72)
-print("# PAGES THAT MIGHT BE ONE")
-for title in ["Instance", "Swamp Instance", "Mountain Instance",
-              "Ice Instance", "Dungeon Instance", "Second Swamp Instance",
-              "Second Mountain Instance", "Instance Drops", "Invance",
-              "Invances", "Category:Instances", "Instance rules"]:
+for title in ["Daily cooldown reducer", "Daily Cooldown Reducer",
+              "Cooldown", "Daily quests", "Daily Quests", "Haidir",
+              "Darithas", "Experience table", "Experience", "Levels",
+              "Level", "Experience Table", "Attack", "Defense"]:
     body = page_text(title)
     print("=" * 72)
     print(f"{title}: {'missing' if body is None else str(len(body)) + ' bytes'}")
     if body:
-        print(body[:2500])
+        print(body[:5000])
 
 print("#" * 72)
-print("# WHAT LINKS TO THE INSTANCES PAGE")
-body = patient(action="query", list="backlinks", bltitle="Instances",
-               bllimit=100)
-for b in body.get("query", {}).get("backlinks", []):
-    print("   BACK", b["title"])
-
-print("#" * 72)
-print("# FILES THAT MIGHT BE A PICTURE OF ONE")
-for pre in ["Instance", "Inst", "Swamp", "Mountain", "Ice", "Dungeon"]:
-    body = patient(action="query", list="allimages", aiprefix=pre,
-                   ailimit=60, aiprop="size")
-    for f in body.get("query", {}).get("allimages", []):
-        print(f"   FILE {f['name']:54} {f.get('size', 0):>9}")
+print("# ANY PAGE WHOSE TEXT MENTIONS THE REDUCER OR AN EXP TABLE")
+for term in ['insource:"cooldown reducer"', 'insource:"experience table"',
+             'insource:"exp table"', "daily cooldown"]:
+    body = patient(action="query", list="search", srsearch=term, srlimit=20,
+                   srprop="snippet")
+    print("-" * 72)
+    print(f"-- {term}")
+    import re as _re
+    for hit in body.get("query", {}).get("search", []):
+        print(f"   {hit['title']:34} "
+              f"{_re.sub(r'<[^>]+>', '', hit.get('snippet', ''))[:120]}")
     time.sleep(0.3)
