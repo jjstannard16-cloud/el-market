@@ -4,8 +4,15 @@ name: Event feeds
 # lottery, and moderator broadcasts. Run hourly, offset from the market
 # scrape so the two do not race for the same commit.
 on:
+  # Four chances an hour, not one. GitHub began dropping about twenty of
+  # every twenty-four hourly triggers on 23 December; see the note in
+  # scrape.yml. Offset from the scrape's minutes so the two do not queue
+  # behind each other on the runner.
   schedule:
     - cron: "13 * * * *"
+    - cron: "28 * * * *"
+    - cron: "43 * * * *"
+    - cron: "58 * * * *"
   workflow_dispatch:
     inputs:
       dump:

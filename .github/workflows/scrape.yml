@@ -1,10 +1,27 @@
 name: Scrape the market
 
-# Hourly at :37 rather than :00 — GitHub's scheduler is busiest on the hour
-# and runs get delayed. You can also start one by hand from the Actions tab.
+# Asked for four times an hour to be read once or twice.
+#
+# This was a single "37 * * * *", off the hour because GitHub's scheduler
+# is busiest at :00. Through to 22 December that gave 20-23 runs a day,
+# which is what hourly should look like. From 23 December it gave three
+# or four: the runs that did happen started at :10, :31, :54, :58 rather
+# than :37, hours apart, so GitHub was not running late - it was dropping
+# about twenty of every twenty-four triggers. Nothing changed here. The
+# daily and weekly workflows in this repo kept firing exactly on time
+# throughout, so it is frequent schedules being throttled rather than
+# this repo being in trouble.
+#
+# Four triggers is the only lever a repo has. Each is dropped or not on
+# its own, so four chances an hour beats one even at the same drop rate.
+# The concurrency group below makes the extra ones harmless: if one is
+# still running, the next waits rather than fighting it for the commit.
 on:
   schedule:
+    - cron: "7 * * * *"
+    - cron: "22 * * * *"
     - cron: "37 * * * *"
+    - cron: "52 * * * *"
   workflow_dispatch:
 
 permissions:
